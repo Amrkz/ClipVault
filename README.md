@@ -1,0 +1,165 @@
+# ClipVault — macOS Clipboard History (Maccy-style)
+
+A lightweight, keyboard-first, menu-bar clipboard manager for macOS.
+Like Maccy: it keeps the history of what you copy and lets you quickly
+navigate, search, and paste previous clipboard contents.
+
+- **Working name:** ClipVault
+- **Bundle ID:** `com.amrkz.clipvault`
+- **Version:** 1.0.0 (build 1)
+- **Platform:** macOS 14.0+ (Sonoma and later, including Sequoia)
+- **Binary:** Universal — `arm64 x86_64` (Apple Silicon + Intel)
+- **Stack:** Swift 5, AppKit + SwiftUI, **zero external dependencies**
+- **Privacy:** local-only. No network, no analytics, no sync, no account.
+
+## Features (Maccy parity)
+
+| Feature | ClipVault |
+|---|---|
+| Menu-bar app, no Dock icon (`LSUIElement`) | Yes |
+| Clipboard monitor, 0.5 s poll (configurable 0.1–1.0 s) | Yes |
+| History limit 200 by default (configurable 50–1000) | Yes |
+| Plain text, rich text (RTF preserved), images, files | Yes |
+| Instant fuzzy search | Yes — substring + subsequence match |
+| Pin items (survive Clear) | Yes — `Cmd+P` |
+| Paste / paste as plain text | `Enter` / `Option+Enter` |
+| Quick-pick first nine | `Cmd+1…9` |
+| Delete item / clear unpinned | `Delete` / `Cmd+Delete` |
+| Global hotkey | `Shift+Cmd+C` |
+| Ignores concealed / transient copies (password managers) | Yes |
+| Per-app ignore list | Yes, in Settings |
+| Launch at login | Yes (`SMAppService`) |
+| Local storage | `~/Library/Application Support/ClipVault/history.json`, images as PNGs in `images/` |
+
+## Build — on your Mac (Intel MacBook Pro 2019, Sequoia)
+
+**Requirements:** macOS 14+, Xcode 16+ (download from the App Store if needed).
+
+1. Copy the `ClipVault` folder (or unzip `ClipVault-mac.zip`) to your Mac.
+2. Double-click **`ClipVault.xcodeproj`** — it opens in Xcode.
+3. At the top of the Xcode window, select the scheme **ClipVault** and the
+   destination **My Mac**.
+4. If Xcode asks about signing: select your personal team in
+   **ClipVault target > Signing & Capabilities** (Signing: Automatically
+   manage signing). No paid Developer account is needed to run it on your
+   own Mac.
+5. Press **`Cmd+R`** (Product > Run). ClipVault appears in the menu bar
+   (clipboard icon). There is no Dock icon and no main window — that is
+   by design.
+
+To install it permanently: in Xcode choose **Product > Archive**, then
+**Distribute App > Copy App**, or simply drag the built
+`ClipVault.app` from `~/Library/Developer/Xcode/DerivedData/` into
+`/Applications/`. A Release build (`Product > Archive`, or scheme set to
+Release) is the Universal binary (Intel + Apple Silicon).
+
+## First-launch permissions
+
+Two macOS permissions — both are requested / needed for the full experience:
+
+1. **Accessibility — required for auto-paste.**
+   On first launch ClipVault shows the system Accessibility prompt.
+   Grant it in **System Settings > Privacy & Security > Accessibility >
+   ClipVault** (unlock with your password, tick ClipVault).
+   Without it, picking an item still copies it to the clipboard and
+   ClipVault shows a "Copied — press Cmd+V to paste" banner; you then
+   paste manually. Nothing else breaks.
+   - You can re-request it from **Settings > Privacy > Request…**.
+
+2. **Login Item — optional, for launch at login.**
+   Turn it on in ClipVault **Settings > Launch at login**. macOS may ask
+   once to confirm adding the login item.
+
+No other permissions are needed. ClipVault does not ask for Full Disk
+Access, Screen Recording, or network access, and it makes no network
+calls at all.
+
+## How to use
+
+- **Copy** anything as usual (`Cmd+C`, screenshot, copy a file in Finder).
+  It appears at the top of the history.
+- **Summon:** click the menu-bar clipboard icon, or press
+  **`Shift+Cmd+C`** from any app.
+- **Search:** type in the search field at the top — results filter instantly.
+- **Paste:** `Enter` (pastes with formatting), `Option+Enter` (plain text).
+- **Quick-pick:** `Cmd+1` … `Cmd+9` pastes the first nine visible items.
+- **Pin:** select an item, `Cmd+P`. Pinned items sit in a Pinned section
+  at the top and survive Clear History and the history limit.
+- **Delete:** `Delete` removes the selected item. `Cmd+Delete` clears all
+  unpinned history.
+- **Right-click the menu-bar icon:** Settings…, Clear History, Quit.
+- **Context menu on any row:** Paste, Paste as Plain Text, Copy Only,
+  Pin/Unpin, Delete.
+
+## Settings
+
+Right-click the menu-bar icon > **Settings…**
+
+- History size (50–1000), clipboard check interval (0.1–1.0 s)
+- Launch at login
+- Hotkey display (`Shift+Cmd+C` — fixed in v1)
+- Ignored apps — add a bundle ID (e.g. `com.1password.1password`) or an
+  app name; copies from those apps are never stored
+- Storage location display, Accessibility status, Clear History
+
+## Privacy
+
+- History is a local JSON file + PNGs under
+  `~/Library/Application Support/ClipVault/`. Delete that folder to wipe
+  everything.
+- Copies flagged `org.nspasteboard.ConcealedType` /
+  `org.nspasteboard.TransientType` are never stored — this is how
+  1Password, Bitwarden and Apple Passwords stay out of history. If a
+  password manager clears its own copy, nothing was kept.
+- No analytics SDK, no crash reporter, no network code anywhere in the
+  Swift sources (no `URLSession` in any `.swift` file).
+
+## Project layout
+
+```
+ClipVault.xcodeproj/            Xcode project (macOS 14.0, Universal)
+ClipVault/
+  ClipVaultApp.swift            @main — SwiftUI App, no main window
+  AppDelegate.swift             Wires store + monitor + hotkey + popover
+  ClipboardItem.swift           History model (Codable) + fuzzy match
+  ClipboardMonitor.swift        0.5 s pasteboard poll, privacy filters
+  HistoryStore.swift            Local JSON store + PNG image store
+  PasteboardService.swift       Pasteboard write + Cmd+V via CGEvent
+  HotKeyManager.swift           Carbon RegisterEventHotKey (Shift+Cmd+C)
+  PopoverController.swift       Menu-bar item, popover, right-click menu
+  LaunchAtLogin.swift           SMAppService launch at login
+  Info.plist                    LSUIElement=true, bundle com.amrkz.clipvault
+  ClipVault.entitlements        No App Sandbox (personal use)
+  Assets.xcassets/              AppIcon (all sizes) + AccentColor
+  Views/
+    HistoryListView.swift       Popover: search + list + keyboard
+    RowView.swift               One history row (icon, preview, time, pin)
+    SettingsView.swift          Settings window
+```
+
+## Assumptions (decided, not asked)
+
+- **macOS only**, exactly like Maccy — no iPhone version (iOS cannot
+  monitor the clipboard in the background).
+- **Hotkey is fixed** at `Shift+Cmd+C` in v1 (Maccy's default). A
+  rebindable hotkey UI is a v1.1 item, not in this build.
+- **No App Sandbox.** Required so the app can read the system pasteboard
+  freely and simulate Cmd+V. This is a personal-use app, not for the
+  Mac App Store as-is (the Store would need sandbox + entitlements
+  rework, and auto-paste via CGEvent is not sandbox-friendly).
+- **No sync / iCloud.** History stays on one Mac, like Maccy's default.
+- **Images are stored as PNG files**, not in the JSON, so history.json
+  stays small.
+
+## NOT yet verified
+
+- **No Xcode build has been run.** This project was written on a Linux
+  VM with no Xcode / Swift toolchain, so it has **not been compiled**.
+  The first build is on your Mac (steps above). Brace/paren balance,
+  JSON/plist validity, and that every file in `project.pbxproj` exists
+  (and vice versa) were checked mechanically, but only Xcode can prove
+  it compiles. If Xcode reports an error, send the exact error text
+  back and it will be fixed.
+- The Carbon hotkey, CGEvent auto-paste, and `SMAppService` launch-at-
+  login paths are standard macOS APIs, but their first live run is on
+  your Mac — especially the Accessibility prompt flow.
