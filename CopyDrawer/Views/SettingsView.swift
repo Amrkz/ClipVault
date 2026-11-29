@@ -20,6 +20,8 @@ struct SettingsView: View {
     @State private var newRuleAction: PasteRuleAction = .plainText
     @AppStorage("spotlightIndexingEnabled") private var spotlightIndexing = false
     @AppStorage("secretExpirySeconds") private var secretExpirySeconds = 15 * 60.0
+    @AppStorage("stripTrackerParameters") private var stripTrackers = true
+    @AppStorage("rewritePasteboardOnClean") private var rewritePasteboardOnClean = false
 
     private var accessibilityGranted: Bool {
         PasteboardService.shared.isAccessibilityGranted
@@ -178,6 +180,25 @@ struct SettingsView: View {
                 divider
                 note("Clipboard capture is paused by a Focus filter. It resumes when that Focus ends.")
             }
+            divider
+            row {
+                Text("Strip tracking parameters from copied links")
+                Spacer()
+                Toggle("", isOn: $stripTrackers)
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+            }
+            if stripTrackers {
+                divider
+                row {
+                    Text("Also update the system clipboard")
+                    Spacer()
+                    Toggle("", isOn: $rewritePasteboardOnClean)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+            }
+            note("Removes known campaign and click-id parameters (for example utm_ and fbclid) from http(s) links. Other query items are kept. Off for the system clipboard unless you turn that on.")
             divider
             row {
                 Text("Encrypt history on this Mac")

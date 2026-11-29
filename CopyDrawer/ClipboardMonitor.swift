@@ -93,7 +93,8 @@ final class ClipboardMonitor {
         if !bundleID.isEmpty && ignored.contains(bundleID) { return }
         if !appName.isEmpty && ignored.contains(appName) { return }
 
-        guard let item = readCurrentItem(sourceAppBundleID: bundleID, sourceAppName: appName) else { return }
+        guard var item = readCurrentItem(sourceAppBundleID: bundleID, sourceAppName: appName) else { return }
+        applyTrackerCleanup(&item)
         store.add(item)
     }
 
@@ -167,5 +168,24 @@ final class ClipboardMonitor {
         }
 
         return nil
+    }
+
+    /// Strips known tracker parameters from http(s) URLs in stored text.
+    /// If the cleaned text differs and the item was rich text, RTF is dropped
+    /// so a later paste uses the cleaned plain URL, not the original rich link.
+    private func applyTrackerCleanup(_ item: inout ClipboardItem) {
+        guard TrackerURLCleaner.isEnabled else { return }
+        guard item.type == .text || item.type == .richText else { return }
+        let cleaned = TrackerURLCleaner.clean(item.text)
+        guard cleaned != item.text else { return }
+        item.text = cleaned
+        if item.type == .richText {
+            item.rtfData = nil
+            item.type = .text
+        }
+        if TrackerURLCleaner.rewritePasteboard {
+            pauseBriefly()
+            PasteboardService.shared.writePlainText(cleaned)
+        }
     }
 }

@@ -40,6 +40,7 @@ xcodebuild -project CopyDrawer.xcodeproj -scheme CopyDrawer -configuration Relea
 | `SecretDetector.swift` | Detects tokens/keys, masks previews, expiry policy. |
 | `HistoryVault.swift` | AES-GCM at-rest encryption, Keychain key, LocalAuthentication gate. |
 | `PasteRules.swift` | Per-destination paste: default, plain text, or copy only. |
+| `TrackerURLCleaner.swift` | Strips known tracker query parameters from copied URLs. |
 | `CopyDrawerIntents.swift` | App Intents, Spotlight entity index (macOS 15+, opt-in). |
 | `CopyDrawerFocusFilter.swift` | Focus filter that can pause capture. |
 | `CopyDrawerAppearance.swift` | Shared material/glass surface modifier. |

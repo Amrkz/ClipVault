@@ -222,11 +222,37 @@ enum FeatureHarness {
                "empty rules are default")
     }
 
+
+    static func runTrackers() {
+        section("TrackerURLCleaner")
+        let dirty = "https://example.com/path?id=42&utm_source=news&utm_medium=email&fbclid=abc#frag"
+        let cleaned = TrackerURLCleaner.clean(dirty)
+        expect(cleaned.contains("id=42"), "non-tracker id= is kept")
+        expect(!cleaned.contains("utm_source"), "utm_source stripped")
+        expect(!cleaned.contains("utm_medium"), "utm_medium stripped")
+        expect(!cleaned.contains("fbclid"), "fbclid stripped")
+        expect(cleaned.contains("#frag"), "fragment kept")
+
+        let prose = "See https://example.com/?gclid=xyz&q=hello and https://example.org/?utm_campaign=c"
+        let proseClean = TrackerURLCleaner.clean(prose)
+        expect(proseClean.contains("q=hello"), "q= kept in first URL")
+        expect(!proseClean.contains("gclid"), "gclid stripped in prose")
+        expect(!proseClean.contains("utm_campaign"), "utm_campaign stripped in second URL")
+
+        expect(TrackerURLCleaner.clean("just some text") == "just some text", "non-URL text unchanged")
+        expect(TrackerURLCleaner.clean("https://example.com/path") == "https://example.com/path",
+               "URL with no query unchanged")
+        expect(TrackerURLCleaner.isTracker("UTM_Source"), "denylist is case-insensitive")
+        expect(!TrackerURLCleaner.isTracker("id"), "generic id is not a tracker")
+        expect(!TrackerURLCleaner.isTracker("ref"), "generic ref is not a tracker")
+    }
+
     static func main() {
         runArabic()
         runSecrets()
         runVault()
         runPasteRules()
+        runTrackers()
         if failures == 0 {
             print("\nAll checks passed.")
         } else {

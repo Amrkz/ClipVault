@@ -135,6 +135,7 @@ CopyDrawer/
   SecretDetector.swift           Token/key detection, masking, expiry policy
   HistoryVault.swift             AES-GCM history encryption and safe migration
   PasteRules.swift               Per-destination paste behaviour
+  TrackerURLCleaner.swift        Denylist cleanup of tracker query parameters
   CopyDrawerIntents.swift        Shortcuts / Siri / Spotlight entities
   CopyDrawerFocusFilter.swift    Focus filter (pause capture)
   CopyDrawerAppearance.swift     Materials, with a macOS 26 glass fallback
@@ -159,6 +160,7 @@ CopyDrawer/
   shows “Copied — press Cmd+V”. File copies store path strings only —
   the app does not read arbitrary file contents.
 - **No sync / iCloud.** History stays on this Mac.
+- **URL tracker cleanup.** Known campaign and click-id parameters are stripped from copied http(s) links. Other query items are kept.
 - **Per-app paste rules.** Choose, for a destination app, whether paste uses default behaviour, always goes as plain text, or only copies (no auto-paste).
 - **Encrypted history (optional).** History can be encrypted on this Mac with a Keychain key. Unlock uses Touch ID when available, or your Mac password. Cancelling authentication never deletes history.
 - **Auto-expiring secrets.** Tokens and private keys are masked in the list and, by default, deleted after 15 minutes (pinned items are kept). The delay is configurable, or can be turned off.
