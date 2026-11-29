@@ -105,37 +105,51 @@ struct HistoryListView: View {
     // MARK: - Subviews
 
     private var searchBar: some View {
-        HStack {
+        HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .foregroundColor(.secondary)
-            TextField("Search clipboard history…", text: $searchText)
+            TextField("Search clipboard history", text: $searchText)
                 .textFieldStyle(.plain)
-                .font(.system(size: 13))
+                .font(.system(size: 14))
             if !searchText.isEmpty {
                 Button(action: { searchText = "" }) {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
             }
         }
-        .padding(8)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .padding(.horizontal, 10)
+        .frame(height: 34)
+        .background(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(Color.primary.opacity(0.07))
+        )
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
     }
 
     private var copyOnlyBanner: some View {
-        HStack {
+        HStack(spacing: 8) {
             Image(systemName: "info.circle")
-            Text("Copied “\(String(copyOnlyText.prefix(40)))” — press Cmd+V to paste. Grant Accessibility in System Settings for auto-paste.")
-                .font(.caption)
+            Text("Copied “\(String(copyOnlyText.prefix(30)))…” — press ⌘V to paste. Allow Accessibility for auto-paste.")
+                .font(.system(size: 12))
                 .lineLimit(2)
             Spacer()
             Button("Dismiss") { showCopyOnlyNotice = false }
                 .buttonStyle(.plain)
-                .font(.caption)
+                .font(.system(size: 12, weight: .semibold))
         }
-        .padding(8)
-        .background(Color.orange.opacity(0.15))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(Color.orange.opacity(0.18))
+        )
+        .padding(.horizontal, 12)
+        .padding(.bottom, 6)
     }
 
     private var emptyState: some View {
@@ -159,23 +173,26 @@ struct HistoryListView: View {
     private var historyList: some View {
         List {
             if !isSearching && !pinnedVisible.isEmpty {
-                Section("Pinned") {
+                Section("Pinned".uppercased()) {
                     ForEach(Array(pinnedVisible.enumerated()), id: \.element.id) { index, item in
                         row(for: item, index: index)
                     }
                 }
             }
-            Section(isSearching ? "Results" : "History") {
+            Section((isSearching ? "\(visibleItems.count) results" : "History").uppercased()) {
                 ForEach(Array(unpinnedVisible.enumerated()), id: \.element.id) { index, item in
                     row(for: item, index: pinnedVisible.count + index)
                 }
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
     }
 
     private func row(for item: ClipboardItem, index: Int) -> some View {
         RowView(item: item, store: store, isSelected: selectedID == item.id, index: index)
+            .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
+            .listRowSeparator(.hidden)
             .onTapGesture {
                 selectedID = item.id
                 onPick(item, false)
@@ -193,18 +210,27 @@ struct HistoryListView: View {
     }
 
     private var footer: some View {
-        HStack {
+        HStack(spacing: 10) {
             Text("\(store.items.count) items · \(store.pinnedItems.count) pinned")
-                .font(.caption)
-                .foregroundColor(.secondary)
             Spacer()
-            Text("⏎ paste · ⌥⏎ plain · ⌘P pin · ⌫ delete")
-                .font(.caption)
-                .foregroundColor(.secondary)
+            hint("⏎", "paste")
+            hint("⌥⏎", "plain")
+            hint("⌘P", "pin")
+            hint("⌫", "delete")
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .font(.system(size: 11.5))
+        .foregroundColor(.secondary)
+        .padding(.horizontal, 14)
+        .frame(height: 36)
+        .background(Color.primary.opacity(0.04))
+        .overlay(Divider(), alignment: .top)
+    }
+
+    private func hint(_ key: String, _ label: String) -> some View {
+        HStack(spacing: 3) {
+            Text(key).fontWeight(.semibold).foregroundColor(.primary)
+            Text(label)
+        }
     }
 
     // MARK: - Selection
