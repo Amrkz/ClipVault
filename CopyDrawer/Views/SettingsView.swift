@@ -175,6 +175,28 @@ struct SettingsView: View {
             }
             divider
             row {
+                Text("Encrypt history on this Mac")
+                Spacer()
+                Toggle("", isOn: Binding(
+                    get: { store.isEncrypted && !store.isLocked },
+                    set: { newValue in
+                        Task { _ = await store.setEncryptionEnabled(newValue) }
+                    }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .disabled(store.isLocked && store.isEncrypted)
+            }
+            note("Uses a key stored in the Keychain on this Mac and asks for Touch ID or your Mac password to unlock. If authentication is cancelled, history is left as it was.")
+            if store.isLocked {
+                row {
+                    Text("History is locked")
+                    Spacer()
+                    Button("Unlock…") { Task { await store.unlock() } }
+                }
+            }
+            divider
+            row {
                 Text("Show history in Spotlight")
                 Spacer()
                 Toggle("", isOn: $spotlightIndexing)

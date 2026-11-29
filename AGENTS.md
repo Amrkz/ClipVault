@@ -38,6 +38,7 @@ xcodebuild -project CopyDrawer.xcodeproj -scheme CopyDrawer -configuration Relea
 | `LaunchAtLogin.swift` | `SMAppService` wrapper. |
 | `SearchNormalizer.swift` | Arabic/Latin search folding and RTL detection. |
 | `SecretDetector.swift` | Detects tokens/keys, masks previews, expiry policy. |
+| `HistoryVault.swift` | AES-GCM at-rest encryption, Keychain key, LocalAuthentication gate. |
 | `CopyDrawerIntents.swift` | App Intents, Spotlight entity index (macOS 15+, opt-in). |
 | `CopyDrawerFocusFilter.swift` | Focus filter that can pause capture. |
 | `CopyDrawerAppearance.swift` | Shared material/glass surface modifier. |

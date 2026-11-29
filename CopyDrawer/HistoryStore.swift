@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import Foundation
 
 /// Local-only history store.
@@ -12,7 +13,13 @@ final class HistoryStore: ObservableObject {
     static let shared = HistoryStore()
 
     @Published private(set) var items: [ClipboardItem] = []
+    /// True when history.json.enc exists and has not been unlocked this session.
+    @Published private(set) var isLocked = false
+    @Published private(set) var isEncrypted = false
     private var expiryTimer: Timer?
+    private var unlockedKey: SymmetricKey?
+    /// When false, save() will not write — protects history after a failed load.
+    private var persistenceHealthy = true
 
     /// UserDefaults keys — shared with SettingsView.
     static let historyLimitKey = "historyLimit"
@@ -35,6 +42,8 @@ final class HistoryStore: ObservableObject {
     }
 
     var historyFileURL: URL { supportDirectory.appendingPathComponent("history.json") }
+    var encryptedFileURL: URL { supportDirectory.appendingPathComponent(HistoryVault.encryptedFileName) }
+    var backupFileURL: URL { supportDirectory.appendingPathComponent(HistoryVault.backupFileName) }
     var imagesDirectory: URL { supportDirectory.appendingPathComponent("images", isDirectory: true) }
 
     private let encoder: JSONEncoder = {
@@ -64,29 +73,157 @@ final class HistoryStore: ObservableObject {
         } catch {
             NSLog("Copy Drawer: could not create support directory: \(error)")
         }
+
+        if FileManager.default.fileExists(atPath: encryptedFileURL.path) {
+            isEncrypted = true
+            isLocked = true
+            items = []
+            // Stay healthy but locked: save() is a no-op until unlock succeeds.
+            persistenceHealthy = true
+            return
+        }
+
+        isEncrypted = false
+        isLocked = false
         guard FileManager.default.fileExists(atPath: historyFileURL.path) else {
             items = []
+            persistenceHealthy = true
             return
         }
         do {
             let data = try Data(contentsOf: historyFileURL)
             items = try decoder.decode([ClipboardItem].self, from: data)
                 .sorted { $0.createdAt > $1.createdAt }
+            persistenceHealthy = true
         } catch {
             NSLog("Copy Drawer: could not load history: \(error)")
-            items = []
+            // Do not replace a file we failed to read with an empty save.
+            persistenceHealthy = false
         }
     }
 
     func save() {
+        guard persistenceHealthy, !isLocked else { return }
         do {
             try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
             let data = try encoder.encode(items)
-            try data.write(to: historyFileURL, options: .atomic)
+            if isEncrypted {
+                guard let key = unlockedKey else { return }
+                try HistoryVault.writeEncryptedAtomically(plaintext: data, to: encryptedFileURL, key: key)
+            } else {
+                try data.write(to: historyFileURL, options: .atomic)
+            }
         } catch {
             NSLog("Copy Drawer: could not save history: \(error)")
         }
         Task { await SpotlightIndex.sync() }
+    }
+
+    /// Prompt for Touch ID or the Mac password, then decrypt `history.json.enc`.
+    /// On failure the encrypted file is left untouched and the list stays locked.
+    @discardableResult
+    func unlock() async -> Bool {
+        guard isEncrypted, isLocked else { return !isLocked }
+        switch await HistoryVault.authenticate(reason: "Unlock Copy Drawer history") {
+        case .failure(let err):
+            NSLog("Copy Drawer: unlock declined or failed: \(err)")
+            return false
+        case .success:
+            break
+        }
+        do {
+            let key = try HistoryVault.loadOrCreateKey()
+            let blob = try Data(contentsOf: encryptedFileURL)
+            let plain = try HistoryVault.open(blob, key: key)
+            let decoded = try decoder.decode([ClipboardItem].self, from: plain)
+                .sorted { $0.createdAt > $1.createdAt }
+            await MainActor.run {
+                self.items = decoded
+                self.unlockedKey = key
+                self.isLocked = false
+                self.persistenceHealthy = true
+            }
+            return true
+        } catch {
+            NSLog("Copy Drawer: could not decrypt history: \(error)")
+            return false
+        }
+    }
+
+    /// Enable or disable encryption at rest. Always authenticates first.
+    /// Failures leave the previous files in place.
+    @discardableResult
+    func setEncryptionEnabled(_ enabled: Bool) async -> Bool {
+        if enabled == isEncrypted, !isLocked { return true }
+        let reason = enabled
+            ? "Encrypt Copy Drawer history on this Mac"
+            : "Turn off history encryption"
+        switch await HistoryVault.authenticate(reason: reason) {
+        case .failure(let err):
+            NSLog("Copy Drawer: encryption change declined or failed: \(err)")
+            return false
+        case .success:
+            break
+        }
+        do {
+            if isLocked {
+                // Need the current items before we can re-encrypt or decrypt.
+                let unlocked = await unlockWithoutAuth(using: try HistoryVault.loadOrCreateKey())
+                guard unlocked else { return false }
+            }
+            let data = try encoder.encode(items)
+            if enabled {
+                let key = try HistoryVault.loadOrCreateKey()
+                try HistoryVault.enableEncryption(
+                    plaintextURL: historyFileURL,
+                    encryptedURL: encryptedFileURL,
+                    backupURL: backupFileURL,
+                    plaintext: data,
+                    key: key
+                )
+                await MainActor.run {
+                    self.unlockedKey = key
+                    self.isEncrypted = true
+                    self.isLocked = false
+                    self.persistenceHealthy = true
+                }
+            } else {
+                try HistoryVault.disableEncryption(
+                    plaintextURL: historyFileURL,
+                    encryptedURL: encryptedFileURL,
+                    plaintext: data
+                )
+                await MainActor.run {
+                    self.unlockedKey = nil
+                    self.isEncrypted = false
+                    self.isLocked = false
+                    self.persistenceHealthy = true
+                }
+            }
+            return true
+        } catch {
+            NSLog("Copy Drawer: could not change encryption: \(error)")
+            return false
+        }
+    }
+
+    private func unlockWithoutAuth(using key: SymmetricKey) async -> Bool {
+        do {
+            let blob = try Data(contentsOf: encryptedFileURL)
+            let plain = try HistoryVault.open(blob, key: key)
+            let decoded = try decoder.decode([ClipboardItem].self, from: plain)
+                .sorted { $0.createdAt > $1.createdAt }
+            await MainActor.run {
+                self.items = decoded
+                self.unlockedKey = key
+                self.isLocked = false
+                self.persistenceHealthy = true
+            }
+            return true
+        } catch {
+            NSLog("Copy Drawer: decrypt failed: \(error)")
+            return false
+        }
     }
 
     // MARK: - Mutations

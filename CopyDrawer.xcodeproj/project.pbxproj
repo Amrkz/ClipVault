@@ -34,6 +34,10 @@
 		C0D8000000000000000000D2 /* CoreSpotlight.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000C2 /* CoreSpotlight.framework */; };
 		C0D800000000000000000101 /* SearchNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000100 /* SearchNormalizer.swift */; };
 		C0D800000000000000000103 /* SecretDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000102 /* SecretDetector.swift */; };
+		C0D800000000000000000105 /* HistoryVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000104 /* HistoryVault.swift */; };
+		C0D800000000000000000107 /* CryptoKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000106 /* CryptoKit.framework */; };
+		C0D800000000000000000109 /* LocalAuthentication.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000108 /* LocalAuthentication.framework */; };
+		C0D80000000000000000010B /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D80000000000000000010A /* Security.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -67,6 +71,10 @@
 		C0D8000000000000000000C2 /* CoreSpotlight.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreSpotlight.framework; path = System/Library/Frameworks/CoreSpotlight.framework; sourceTree = SDKROOT; };
 		C0D800000000000000000100 /* SearchNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchNormalizer.swift; sourceTree = "<group>"; };
 		C0D800000000000000000102 /* SecretDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretDetector.swift; sourceTree = "<group>"; };
+		C0D800000000000000000104 /* HistoryVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryVault.swift; sourceTree = "<group>"; };
+		C0D800000000000000000106 /* CryptoKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CryptoKit.framework; path = System/Library/Frameworks/CryptoKit.framework; sourceTree = SDKROOT; };
+		C0D800000000000000000108 /* LocalAuthentication.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = LocalAuthentication.framework; path = System/Library/Frameworks/LocalAuthentication.framework; sourceTree = SDKROOT; };
+		C0D80000000000000000010A /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,6 +89,9 @@
 				284028B770B6C4F3C47527C4 /* CoreGraphics.framework in Frameworks */,
 				C0D8000000000000000000D1 /* AppIntents.framework in Frameworks */,
 				C0D8000000000000000000D2 /* CoreSpotlight.framework in Frameworks */,
+				C0D80000000000000000010B /* Security.framework in Frameworks */,
+				C0D800000000000000000109 /* LocalAuthentication.framework in Frameworks */,
+				C0D800000000000000000107 /* CryptoKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -111,6 +122,7 @@
 				C0D8000000000000000000A2 /* ClipIntelligence.swift */,
 				C0D8000000000000000000A3 /* CopyDrawerFocusFilter.swift */,
 				C0D8000000000000000000A4 /* CopyDrawerIntents.swift */,
+				C0D800000000000000000104 /* HistoryVault.swift */,
 				C0D800000000000000000102 /* SecretDetector.swift */,
 				C0D800000000000000000100 /* SearchNormalizer.swift */,
 				1507F021100E808DBE2FAA00 /* Info.plist */,
@@ -226,6 +238,7 @@
 				C0D8000000000000000000B2 /* ClipIntelligence.swift in Sources */,
 				C0D8000000000000000000B3 /* CopyDrawerFocusFilter.swift in Sources */,
 				C0D8000000000000000000B4 /* CopyDrawerIntents.swift in Sources */,
+				C0D800000000000000000105 /* HistoryVault.swift in Sources */,
 				C0D800000000000000000103 /* SecretDetector.swift in Sources */,
 				C0D800000000000000000101 /* SearchNormalizer.swift in Sources */,
 			);

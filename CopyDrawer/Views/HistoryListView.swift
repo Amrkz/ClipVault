@@ -45,7 +45,9 @@ struct HistoryListView: View {
             if showCopyOnlyNotice {
                 copyOnlyBanner
             }
-            if visibleItems.isEmpty {
+            if store.isLocked {
+                lockedState
+            } else if visibleItems.isEmpty {
                 emptyState
             } else {
                 historyList
@@ -164,6 +166,25 @@ struct HistoryListView: View {
         )
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
+    }
+
+    private var lockedState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "lock.fill")
+                .font(.largeTitle)
+                .foregroundColor(.secondary)
+            Text("History is locked")
+                .font(.headline)
+            Text("Unlock with Touch ID or your Mac password to show clipboard history on this Mac.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+            Button("Unlock…") {
+                Task { await store.unlock() }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding()
     }
 
     private var emptyState: some View {

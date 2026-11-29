@@ -33,6 +33,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         HotKeyManager.shared.register()
+        if store.isEncrypted {
+            Task { await store.unlock() }
+        }
         Task { await SpotlightIndex.sync() }
 
         // If Accessibility was never granted, ask once — auto-paste needs it.

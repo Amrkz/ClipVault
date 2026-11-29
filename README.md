@@ -133,6 +133,7 @@ CopyDrawer/
   CopyDrawer.entitlements        App Sandbox (Mac App Store)
   SearchNormalizer.swift         Arabic-aware search folding + RTL detection
   SecretDetector.swift           Token/key detection, masking, expiry policy
+  HistoryVault.swift             AES-GCM history encryption and safe migration
   CopyDrawerIntents.swift        Shortcuts / Siri / Spotlight entities
   CopyDrawerFocusFilter.swift    Focus filter (pause capture)
   CopyDrawerAppearance.swift     Materials, with a macOS 26 glass fallback
@@ -157,6 +158,7 @@ CopyDrawer/
   shows “Copied — press Cmd+V”. File copies store path strings only —
   the app does not read arbitrary file contents.
 - **No sync / iCloud.** History stays on this Mac.
+- **Encrypted history (optional).** History can be encrypted on this Mac with a Keychain key. Unlock uses Touch ID when available, or your Mac password. Cancelling authentication never deletes history.
 - **Auto-expiring secrets.** Tokens and private keys are masked in the list and, by default, deleted after 15 minutes (pinned items are kept). The delay is configurable, or can be turned off.
 - **Arabic-aware search.** Queries match Arabic text with or without tashkeet, and alef / taa marbuta / yeh forms are folded together. Rows whose text is right-to-left lay out the preview accordingly; chrome stays left-to-right.
 - **Shortcuts, Siri and Spotlight.** The app exposes App Intents to open the
