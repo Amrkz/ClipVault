@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum Theme {
-    /// Brand accent from the ClipVault design (#0A64D8).
+    /// Brand accent from the Copy Drawer design (#0A64D8).
     static let accent = Color(red: 10/255, green: 100/255, blue: 216/255)
 }
 

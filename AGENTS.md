@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Guidance for AI coding agents (and humans) working on ClipVault.
+Guidance for AI coding agents (and humans) working on Copy Drawer.
 
 ## What this is
 
-ClipVault is a menu-bar clipboard history manager for macOS (Maccy-style).
+Copy Drawer is a menu-bar clipboard history manager for macOS.
 Swift 5, AppKit + SwiftUI, **zero third-party dependencies**, macOS 14+.
 Everything is local: no network, no analytics, no sync.
 
@@ -12,23 +12,23 @@ Everything is local: no network, no analytics, no sync.
 
 ```sh
 # Universal Release build (arm64 + x86_64), team-signed, sandboxed
-xcodebuild -project ClipVault.xcodeproj -scheme ClipVault -configuration Release \
+xcodebuild -project CopyDrawer.xcodeproj -scheme CopyDrawer -configuration Release \
   -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
-# Output: build/Build/Products/Release/ClipVault.app
+# Output: build/Build/Products/Release/CopyDrawer.app
 # Confirm sandbox + hardened runtime:
-#   codesign -d --entitlements - --xml build/Build/Products/Release/ClipVault.app
+#   codesign -d --entitlements - --xml build/Build/Products/Release/CopyDrawer.app
 ```
 
 - Always pass `ONLY_ACTIVE_ARCH=NO`, or the binary is single-architecture.
 - There is no test target. Verify by building, then launching the app.
-- Quit a running copy before replacing it: `pkill -x ClipVault`.
+- Quit a running copy before replacing it: `pkill -x CopyDrawer`.
 - `build/` is git-ignored. Never commit build output.
 
 ## Layout
 
 | File | Role |
 |---|---|
-| `ClipVaultApp.swift`, `AppDelegate.swift` | Entry point; wires store, monitor, popover and hotkey. `LSUIElement` app: no Dock icon, no main window. |
+| `CopyDrawerApp.swift`, `AppDelegate.swift` | Entry point; wires store, monitor, popover and hotkey. `LSUIElement` app: no Dock icon, no main window. |
 | `ClipboardMonitor.swift` | Polls `NSPasteboard` (default 0.5 s), skips concealed/transient copies and ignored apps. |
 | `ClipboardItem.swift` | Item model: text, rich text (RTF), image, files. |
 | `HistoryStore.swift` | Persistence (Application Support inside the App Sandbox container, images as PNGs), search, pin, limit. Owns the `UserDefaults` keys. |
@@ -36,6 +36,10 @@ xcodebuild -project ClipVault.xcodeproj -scheme ClipVault -configuration Release
 | `PopoverController.swift` | Status item, popover, right-click menu, Settings window. |
 | `HotKeyManager.swift` | Global hotkey (Shift+Cmd+C) through Carbon. |
 | `LaunchAtLogin.swift` | `SMAppService` wrapper. |
+| `CopyDrawerIntents.swift` | App Intents, Spotlight entity index (macOS 15+, opt-in). |
+| `CopyDrawerFocusFilter.swift` | Focus filter that can pause capture. |
+| `CopyDrawerAppearance.swift` | Shared material/glass surface modifier. |
+| `ClipIntelligence.swift` | On-device summaries, guarded for macOS 26 / compiler 6.2. |
 | `Views/HistoryListView.swift` | Popover: search, list, notice banner, footer, all keyboard handling. |
 | `Views/RowView.swift` | One row, plus `Theme` (brand accent `#0A64D8`). |
 | `Views/SettingsView.swift` | Settings, one card per topic. |
@@ -51,7 +55,7 @@ xcodebuild -project ClipVault.xcodeproj -scheme ClipVault -configuration Release
 - **Quick-pick numbers must match list order.** A row's `index` is
   `pinned count + position`, the same order as `visibleItems`.
 - **App Sandbox stays on** (`com.apple.security.app-sandbox` in
-  `ClipVault.entitlements`). Add further entitlements only when a feature
+  `CopyDrawer.entitlements`). Add further entitlements only when a feature
   truly needs them. The pasteboard monitor, Carbon hotkey, and
   `SMAppService` launch-at-login need none. Auto-paste is Accessibility,
   not a sandbox entitlement, and must keep working without it
@@ -61,7 +65,7 @@ xcodebuild -project ClipVault.xcodeproj -scheme ClipVault -configuration Release
 ## Gotchas
 
 - **Xcode project is hand-maintained.** Adding a Swift file means adding it to
-  `ClipVault.xcodeproj/project.pbxproj` (file reference, group, and Sources
+  `CopyDrawer.xcodeproj/project.pbxproj` (file reference, group, and Sources
   phase). Files in the `Views` group use paths **relative to that group**
   (`path = RowView.swift`, not `Views/RowView.swift`); the wrong form breaks
   the build with `Views/Views/...`.
@@ -79,6 +83,6 @@ xcodebuild -project ClipVault.xcodeproj -scheme ClipVault -configuration Release
 ## Before you finish
 
 1. Build the universal Release configuration with the command above.
-2. Confirm both slices: `lipo -archs build/Build/Products/Release/ClipVault.app/Contents/MacOS/ClipVault`.
+2. Confirm both slices: `lipo -archs build/Build/Products/Release/CopyDrawer.app/Contents/MacOS/CopyDrawer`.
 3. If you changed UI, launch the app and exercise the popover and Settings.
 4. Do not commit secrets, `build/`, or user data.

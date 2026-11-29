@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Entry point. The real work lives in AppDelegate (menu bar, monitor,
-/// hotkey); there is no main window — ClipVault is a menu-bar app.
+/// hotkey); there is no main window — Copy Drawer is a menu-bar app.
 @main
-struct ClipVaultApp: App {
+struct CopyDrawerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {

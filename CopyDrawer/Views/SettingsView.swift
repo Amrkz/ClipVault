@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Settings window (opened from the menu-bar right-click menu).
-/// Laid out as one rounded card per topic, following the ClipVault design.
+/// Laid out as one rounded card per topic, following the Copy Drawer design.
 struct SettingsView: View {
 
     var store: HistoryStore
@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var newIgnoredApp = ""
     @State private var ignoredApps: [String] = []
     @State private var confirmClear = false
+    @AppStorage("spotlightIndexingEnabled") private var spotlightIndexing = false
 
     private var accessibilityGranted: Bool {
         PasteboardService.shared.isAccessibilityGranted
@@ -32,7 +33,7 @@ struct SettingsView: View {
             .padding(16)
         }
         .frame(width: 520, height: 640)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(.regularMaterial)
         .onAppear {
             ignoredApps = store.ignoredApps
             launchAtLogin = LaunchAtLogin.isEnabled
@@ -86,7 +87,7 @@ struct SettingsView: View {
             }
             divider
             row {
-                Text("Summon ClipVault")
+                Text("Summon Copy Drawer")
                 Spacer()
                 Text("⇧ ⌘ C")
                     .font(.system(size: 12, design: .monospaced))
@@ -152,6 +153,40 @@ struct SettingsView: View {
                 }
             }
             divider
+            if FocusFilterState.pauseCapture {
+                divider
+                note("Clipboard capture is paused by a Focus filter. It resumes when that Focus ends.")
+            }
+            divider
+            row {
+                Text("Show history in Spotlight")
+                Spacer()
+                Toggle("", isOn: $spotlightIndexing)
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .onChange(of: spotlightIndexing) { _, value in
+                        SpotlightIndex.isEnabled = value
+                    }
+                    .disabled(!ProcessInfo.processInfo.isOperatingSystemAtLeast(
+                        OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0)
+                    ))
+            }
+            note("Off by default. When on (macOS 15+), opted-in items can appear in Spotlight on this Mac. Nothing is sent to Apple or anyone else.")
+            if ClipIntelligence.isSupported {
+                divider
+                row {
+                    Text("Summarize new clips on this Mac")
+                    Spacer()
+                    Toggle("", isOn: Binding(
+                        get: { ClipIntelligence.isEnabled },
+                        set: { ClipIntelligence.isEnabled = $0 }
+                    ))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                }
+                note("Uses Apple Intelligence on this Mac only, when the device supports it. Off by default.")
+            }
+            divider
             note("Everything stays on this Mac. No network, no analytics, no sync. Concealed and transient copies from password managers are ignored automatically.")
         }
     }
@@ -193,10 +228,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0, content: content)
                 .padding(.horizontal, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color(nsColor: .controlBackgroundColor))
-                )
+                .copyDrawerSurface(cornerRadius: 10)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .stroke(Color.primary.opacity(0.1))

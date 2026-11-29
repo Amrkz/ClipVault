@@ -17,7 +17,7 @@ enum LaunchAtLogin {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            NSLog("ClipVault: launch-at-login failed: \(error)")
+            NSLog("Copy Drawer: launch-at-login failed: \(error)")
         }
     }
 }

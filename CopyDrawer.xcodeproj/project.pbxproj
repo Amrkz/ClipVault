@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1FC3B54482FFA5632CE572DC /* ClipVaultApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64254DF1D84CF5F912F90FCF /* ClipVaultApp.swift */; };
+		1FC3B54482FFA5632CE572DC /* CopyDrawerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64254DF1D84CF5F912F90FCF /* CopyDrawerApp.swift */; };
 		A9B47589F1C47027677602E0 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1F7322E3D6FD9B8F13C6F4 /* AppDelegate.swift */; };
 		7E725EB1F64E1797AB574EA1 /* ClipboardItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49F3A8650D5C6D64ABD509EF /* ClipboardItem.swift */; };
 		B10DC3FCCDFD824E6F908F00 /* ClipboardMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1345C8141BE4B1A29D979E94 /* ClipboardMonitor.swift */; };
@@ -26,10 +26,16 @@
 		5BB037C8AD8A92B69BF0597B /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 832476622C35D225A7543570 /* Carbon.framework */; };
 		321B6E6469E7307F8D23867C /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4ABC82A02EA75DE218481103 /* ServiceManagement.framework */; };
 		284028B770B6C4F3C47527C4 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9F7A92CB1E044CF646C50686 /* CoreGraphics.framework */; };
+		C0D8000000000000000000B1 /* CopyDrawerAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000A1 /* CopyDrawerAppearance.swift */; };
+		C0D8000000000000000000B2 /* ClipIntelligence.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000A2 /* ClipIntelligence.swift */; };
+		C0D8000000000000000000B3 /* CopyDrawerFocusFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000A3 /* CopyDrawerFocusFilter.swift */; };
+		C0D8000000000000000000B4 /* CopyDrawerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000A4 /* CopyDrawerIntents.swift */; };
+		C0D8000000000000000000D1 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000C1 /* AppIntents.framework */; };
+		C0D8000000000000000000D2 /* CoreSpotlight.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000C2 /* CoreSpotlight.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		64254DF1D84CF5F912F90FCF /* ClipVaultApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipVaultApp.swift; sourceTree = "<group>"; };
+		64254DF1D84CF5F912F90FCF /* CopyDrawerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyDrawerApp.swift; sourceTree = "<group>"; };
 		1F1F7322E3D6FD9B8F13C6F4 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		49F3A8650D5C6D64ABD509EF /* ClipboardItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardItem.swift; sourceTree = "<group>"; };
 		1345C8141BE4B1A29D979E94 /* ClipboardMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardMonitor.swift; sourceTree = "<group>"; };
@@ -43,14 +49,20 @@
 		B4D1FC7E20CAFB535E6B1E9F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		5B04B2273026590A440D27C9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1507F021100E808DBE2FAA00 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A5E4D330D09838147C59EC3F /* ClipVault.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClipVault.entitlements; sourceTree = "<group>"; };
+		A5E4D330D09838147C59EC3F /* CopyDrawer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CopyDrawer.entitlements; sourceTree = "<group>"; };
 		8E2C1A9B4D7F3056E1A0B4C2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		10B0A096302FF1C37C5C6C24 /* ClipVault.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClipVault.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		10B0A096302FF1C37C5C6C24 /* CopyDrawer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CopyDrawer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D224BC8410BA79BA0528B2C5 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
 		553261B5DA2A5974883BCD58 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		832476622C35D225A7543570 /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
 		4ABC82A02EA75DE218481103 /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
 		9F7A92CB1E044CF646C50686 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		C0D8000000000000000000A1 /* CopyDrawerAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyDrawerAppearance.swift; sourceTree = "<group>"; };
+		C0D8000000000000000000A2 /* ClipIntelligence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipIntelligence.swift; sourceTree = "<group>"; };
+		C0D8000000000000000000A3 /* CopyDrawerFocusFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyDrawerFocusFilter.swift; sourceTree = "<group>"; };
+		C0D8000000000000000000A4 /* CopyDrawerIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyDrawerIntents.swift; sourceTree = "<group>"; };
+		C0D8000000000000000000C1 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
+		C0D8000000000000000000C2 /* CoreSpotlight.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreSpotlight.framework; path = System/Library/Frameworks/CoreSpotlight.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -63,6 +75,8 @@
 				5BB037C8AD8A92B69BF0597B /* Carbon.framework in Frameworks */,
 				321B6E6469E7307F8D23867C /* ServiceManagement.framework in Frameworks */,
 				284028B770B6C4F3C47527C4 /* CoreGraphics.framework in Frameworks */,
+				C0D8000000000000000000D1 /* AppIntents.framework in Frameworks */,
+				C0D8000000000000000000D2 /* CoreSpotlight.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -72,15 +86,15 @@
 		ADCF10F76EBF2A74473E9DC4 = {
 			isa = PBXGroup;
 			children = (
-				54BD57A4CB1C474560CE7384 /* ClipVault */,
+				54BD57A4CB1C474560CE7384 /* CopyDrawer */,
 				00C45FD35CB0F9C5F764F070 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		54BD57A4CB1C474560CE7384 /* ClipVault */ = {
+		54BD57A4CB1C474560CE7384 /* CopyDrawer */ = {
 			isa = PBXGroup;
 			children = (
-				64254DF1D84CF5F912F90FCF /* ClipVaultApp.swift */,
+				64254DF1D84CF5F912F90FCF /* CopyDrawerApp.swift */,
 				1F1F7322E3D6FD9B8F13C6F4 /* AppDelegate.swift */,
 				49F3A8650D5C6D64ABD509EF /* ClipboardItem.swift */,
 				1345C8141BE4B1A29D979E94 /* ClipboardMonitor.swift */,
@@ -89,13 +103,17 @@
 				8B73CEF15F27ABDB668A11D2 /* HotKeyManager.swift */,
 				4A9E1AD3753CF1002249252F /* LaunchAtLogin.swift */,
 				AFAFDB77ADA728A2DDED88D4 /* PopoverController.swift */,
+				C0D8000000000000000000A1 /* CopyDrawerAppearance.swift */,
+				C0D8000000000000000000A2 /* ClipIntelligence.swift */,
+				C0D8000000000000000000A3 /* CopyDrawerFocusFilter.swift */,
+				C0D8000000000000000000A4 /* CopyDrawerIntents.swift */,
 				1507F021100E808DBE2FAA00 /* Info.plist */,
-				A5E4D330D09838147C59EC3F /* ClipVault.entitlements */,
+				A5E4D330D09838147C59EC3F /* CopyDrawer.entitlements */,
 				8E2C1A9B4D7F3056E1A0B4C2 /* PrivacyInfo.xcprivacy */,
 				5B04B2273026590A440D27C9 /* Assets.xcassets */,
 				7EFEE443E878286B9201B84F /* Views */,
 			);
-			path = ClipVault;
+			path = CopyDrawer;
 			sourceTree = "<group>";
 		};
 		7EFEE443E878286B9201B84F /* Views */ = {
@@ -111,7 +129,7 @@
 		00C45FD35CB0F9C5F764F070 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				10B0A096302FF1C37C5C6C24 /* ClipVault.app */,
+				10B0A096302FF1C37C5C6C24 /* CopyDrawer.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -119,9 +137,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		F5C5A6B4A4818F6AEDFFBA8C /* ClipVault */ = {
+		F5C5A6B4A4818F6AEDFFBA8C /* CopyDrawer */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = D28A2B497FA98060CD1B56AC /* Build configuration list for PBXNativeTarget "ClipVault" */;
+			buildConfigurationList = D28A2B497FA98060CD1B56AC /* Build configuration list for PBXNativeTarget "CopyDrawer" */;
 			buildPhases = (
 				1CDF2F71A52B082132B04DFF /* Sources */,
 				CF5BDB0BEAFE176F9629192A /* Frameworks */,
@@ -131,9 +149,9 @@
 			);
 			dependencies = (
 			);
-			name = ClipVault;
-			productName = ClipVault;
-			productReference = 10B0A096302FF1C37C5C6C24 /* ClipVault.app */;
+			name = CopyDrawer;
+			productName = CopyDrawer;
+			productReference = 10B0A096302FF1C37C5C6C24 /* CopyDrawer.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -151,7 +169,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "ClipVault" */;
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "CopyDrawer" */;
 			compatibilityVersion = "Xcode 16.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -164,7 +182,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				F5C5A6B4A4818F6AEDFFBA8C /* ClipVault */,
+				F5C5A6B4A4818F6AEDFFBA8C /* CopyDrawer */,
 			);
 		};
 /* End PBXProject section */
@@ -186,7 +204,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1FC3B54482FFA5632CE572DC /* ClipVaultApp.swift in Sources */,
+				1FC3B54482FFA5632CE572DC /* CopyDrawerApp.swift in Sources */,
 				A9B47589F1C47027677602E0 /* AppDelegate.swift in Sources */,
 				7E725EB1F64E1797AB574EA1 /* ClipboardItem.swift in Sources */,
 				B10DC3FCCDFD824E6F908F00 /* ClipboardMonitor.swift in Sources */,
@@ -198,6 +216,10 @@
 				9BFCD4A413C3C43A7CE70869 /* HistoryListView.swift in Sources */,
 				3A7C84E2346A60D01090909A /* RowView.swift in Sources */,
 				5A048A5962D239BE0A1D024E /* SettingsView.swift in Sources */,
+				C0D8000000000000000000B1 /* CopyDrawerAppearance.swift in Sources */,
+				C0D8000000000000000000B2 /* ClipIntelligence.swift in Sources */,
+				C0D8000000000000000000B3 /* CopyDrawerFocusFilter.swift in Sources */,
+				C0D8000000000000000000B4 /* CopyDrawerIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -277,14 +299,14 @@
 				ARCHS = "arm64 x86_64";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = ClipVault/ClipVault.entitlements;
+				CODE_SIGN_ENTITLEMENTS = CopyDrawer/CopyDrawer.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = PK946N7D6L;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = ClipVault/Info.plist;
+				INFOPLIST_FILE = CopyDrawer/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -292,7 +314,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.amrkz.clipvault;
+				PRODUCT_BUNDLE_IDENTIFIER = com.amrkz.copydrawer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMBED_LIBRARIES_WITH_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
@@ -305,14 +327,14 @@
 				ARCHS = "arm64 x86_64";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = ClipVault/ClipVault.entitlements;
+				CODE_SIGN_ENTITLEMENTS = CopyDrawer/CopyDrawer.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = PK946N7D6L;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = ClipVault/Info.plist;
+				INFOPLIST_FILE = CopyDrawer/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -320,7 +342,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = com.amrkz.clipvault;
+				PRODUCT_BUNDLE_IDENTIFIER = com.amrkz.copydrawer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMBED_LIBRARIES_WITH_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
@@ -330,7 +352,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "ClipVault" */ = {
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "CopyDrawer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				11CA91E140357BFD0ED55FFD /* Debug */,
@@ -339,7 +361,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D28A2B497FA98060CD1B56AC /* Build configuration list for PBXNativeTarget "ClipVault" */ = {
+		D28A2B497FA98060CD1B56AC /* Build configuration list for PBXNativeTarget "CopyDrawer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				F9769C3B68DB8340507B36F4 /* Debug */,

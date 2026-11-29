@@ -2,10 +2,10 @@ import AppKit
 import Carbon
 import Foundation
 
-/// Global hotkey: Shift + Cmd + C summons the ClipVault popover.
+/// Global hotkey: Shift + Cmd + C summons the Copy Drawer popover.
 ///
 /// Implemented with Carbon RegisterEventHotKey — no external dependencies.
-/// The hotkey works even when ClipVault is not the active app, because the
+/// The hotkey works even when Copy Drawer is not the active app, because the
 /// app is a menu-bar (LSUIElement) app that stays running in the background.
 final class HotKeyManager {
 
@@ -34,10 +34,10 @@ final class HotKeyManager {
             &handlerRef
         )
         guard status == noErr else {
-            NSLog("ClipVault: InstallEventHandler failed: \(status)")
+            NSLog("Copy Drawer: InstallEventHandler failed: \(status)")
             return
         }
-        let hotKeyID = EventHotKeyID(signature: OSType(0x434C5056), id: 1) // "CLPV"
+        let hotKeyID = EventHotKeyID(signature: OSType(0x43504452), id: 1) // "CPDR"
         let modifiers = UInt32(cmdKey | shiftKey)
         let registerStatus = RegisterEventHotKey(
             UInt32(kVK_ANSI_C),
@@ -48,7 +48,7 @@ final class HotKeyManager {
             &hotKeyRef
         )
         if registerStatus != noErr {
-            NSLog("ClipVault: RegisterEventHotKey failed: \(registerStatus)")
+            NSLog("Copy Drawer: RegisterEventHotKey failed: \(registerStatus)")
         }
     }
 

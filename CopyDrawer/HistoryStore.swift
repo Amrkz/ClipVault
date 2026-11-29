@@ -5,8 +5,8 @@ import Foundation
 ///
 /// Storage layout (no network, no analytics, nothing leaves the Mac).
 /// `FileManager` Application Support resolves to the App Sandbox container:
-///   ~/Library/Containers/com.amrkz.clipvault/Data/Library/Application Support/ClipVault/history.json
-///   …/ClipVault/images/<uuid>.png
+///   ~/Library/Containers/com.amrkz.copydrawer/Data/Library/Application Support/CopyDrawer/history.json
+///   …/CopyDrawer/images/<uuid>.png
 final class HistoryStore: ObservableObject {
 
     static let shared = HistoryStore()
@@ -30,7 +30,7 @@ final class HistoryStore: ObservableObject {
 
     var supportDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return base.appendingPathComponent("ClipVault", isDirectory: true)
+        return base.appendingPathComponent("CopyDrawer", isDirectory: true)
     }
 
     var historyFileURL: URL { supportDirectory.appendingPathComponent("history.json") }
@@ -60,7 +60,7 @@ final class HistoryStore: ObservableObject {
             try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
             try FileManager.default.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
         } catch {
-            NSLog("ClipVault: could not create support directory: \(error)")
+            NSLog("Copy Drawer: could not create support directory: \(error)")
         }
         guard FileManager.default.fileExists(atPath: historyFileURL.path) else {
             items = []
@@ -71,7 +71,7 @@ final class HistoryStore: ObservableObject {
             items = try decoder.decode([ClipboardItem].self, from: data)
                 .sorted { $0.createdAt > $1.createdAt }
         } catch {
-            NSLog("ClipVault: could not load history: \(error)")
+            NSLog("Copy Drawer: could not load history: \(error)")
             items = []
         }
     }
@@ -82,8 +82,9 @@ final class HistoryStore: ObservableObject {
             let data = try encoder.encode(items)
             try data.write(to: historyFileURL, options: .atomic)
         } catch {
-            NSLog("ClipVault: could not save history: \(error)")
+            NSLog("Copy Drawer: could not save history: \(error)")
         }
+        Task { await SpotlightIndex.sync() }
     }
 
     // MARK: - Mutations
@@ -162,7 +163,7 @@ final class HistoryStore: ObservableObject {
             try png.write(to: imagesDirectory.appendingPathComponent(name), options: .atomic)
             return name
         } catch {
-            NSLog("ClipVault: could not save image: \(error)")
+            NSLog("Copy Drawer: could not save image: \(error)")
             return nil
         }
     }

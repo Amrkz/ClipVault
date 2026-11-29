@@ -16,13 +16,25 @@ final class PopoverController: NSObject {
         super.init()
         setupStatusItem()
         setupPopover()
+        NotificationCenter.default.addObserver(
+            forName: .copyDrawerSummon,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.showPopover()
+        }
+    }
+
+    @objc private func showPopover() {
+        if isPopoverShown { return }
+        togglePopover()
     }
 
     // MARK: - Status item
 
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "ClipVault")
+        item.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Copy Drawer")
         item.button?.image?.isTemplate = true
         item.button?.target = self
         item.button?.action = #selector(statusItemClicked(_:))
@@ -48,7 +60,7 @@ final class PopoverController: NSObject {
         clearItem.target = self
         menu.addItem(clearItem)
         menu.addItem(.separator())
-        let quitItem = NSMenuItem(title: "Quit ClipVault", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit Copy Drawer", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
         statusItem?.menu = menu
@@ -111,7 +123,7 @@ final class PopoverController: NSObject {
         if !pasted {
             // Accessibility not granted: the item is on the clipboard, and
             // the list view shows a "Copied — press Cmd+V" notice instead.
-            NotificationCenter.default.post(name: .clipVaultCopyOnly, object: item)
+            NotificationCenter.default.post(name: .copyDrawerCopyOnly, object: item)
         }
     }
 
@@ -128,7 +140,7 @@ final class PopoverController: NSObject {
         }
         let hosting = NSHostingController(rootView: view)
         let window = NSWindow(contentViewController: hosting)
-        window.title = "ClipVault Settings"
+        window.title = "Copy Drawer Settings"
         window.styleMask = [.titled, .closable]
         window.setContentSize(NSSize(width: 520, height: 640))
         window.center()
@@ -142,5 +154,5 @@ final class PopoverController: NSObject {
 extension Notification.Name {
     /// Posted when an item was copied but auto-paste could not run because
     /// Accessibility is not granted. The list view shows the notice.
-    static let clipVaultCopyOnly = Notification.Name("clipVaultCopyOnly")
+    static let copyDrawerCopyOnly = Notification.Name("copyDrawerCopyOnly")
 }

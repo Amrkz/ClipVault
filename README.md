@@ -1,20 +1,20 @@
-# ClipVault — macOS Clipboard History (Maccy-style)
+# Copy Drawer — macOS Clipboard History
 
 A lightweight, keyboard-first, menu-bar clipboard manager for macOS.
-Like Maccy: it keeps the history of what you copy and lets you quickly
+Copy Drawer keeps a history of what you copy and lets you quickly
 navigate, search, and paste previous clipboard contents.
 
-- **Working name:** ClipVault
-- **Bundle ID:** `com.amrkz.clipvault`
+- **Display name:** Copy Drawer (`CopyDrawer` / `copydrawer` in identifiers)
+- **Bundle ID:** `com.amrkz.copydrawer`
 - **Version:** 1.0.0 (build 1)
 - **Platform:** macOS 14.0+ (Sonoma and later, including Sequoia)
 - **Binary:** Universal — `arm64 x86_64` (Apple Silicon + Intel)
 - **Stack:** Swift 5, AppKit + SwiftUI, **zero external dependencies**
 - **Privacy:** local-only. No network, no analytics, no sync, no account.
 
-## Features (Maccy parity)
+## Features
 
-| Feature | ClipVault |
+| Feature | Present |
 |---|---|
 | Menu-bar app, no Dock icon (`LSUIElement`) | Yes |
 | Clipboard monitor, 0.5 s poll (configurable 0.1–1.0 s) | Yes |
@@ -29,27 +29,27 @@ navigate, search, and paste previous clipboard contents.
 | Ignores concealed / transient copies (password managers) | Yes |
 | Per-app ignore list | Yes, in Settings |
 | Launch at login | Yes (`SMAppService`) |
-| Local storage | App Sandbox container: `~/Library/Containers/com.amrkz.clipvault/Data/Library/Application Support/ClipVault/` |
+| Local storage | App Sandbox container: `~/Library/Containers/com.amrkz.copydrawer/Data/Library/Application Support/CopyDrawer/` |
 
 ## Build — on your Mac (Intel MacBook Pro 2019, Sequoia)
 
 **Requirements:** macOS 14+, Xcode 16+ (download from the App Store if needed).
 
-1. Copy the `ClipVault` folder (or unzip `ClipVault-mac.zip`) to your Mac.
-2. Double-click **`ClipVault.xcodeproj`** — it opens in Xcode.
-3. At the top of the Xcode window, select the scheme **ClipVault** and the
+1. Open the `CopyDrawer` project folder on your Mac.
+2. Double-click **`CopyDrawer.xcodeproj`** — it opens in Xcode.
+3. At the top of the Xcode window, select the scheme **CopyDrawer** and the
    destination **My Mac**.
 4. If Xcode asks about signing: select your team in
-   **ClipVault target > Signing & Capabilities** (Signing: Automatically
+   **CopyDrawer target > Signing & Capabilities** (Signing: Automatically
    manage signing). The project is set up for Apple team `PK946N7D6L`.
    App Sandbox and the Hardened Runtime are on (required for the Mac App Store).
-5. Press **`Cmd+R`** (Product > Run). ClipVault appears in the menu bar
+5. Press **`Cmd+R`** (Product > Run). Copy Drawer appears in the menu bar
    (clipboard icon). There is no Dock icon and no main window — that is
    by design.
 
 To install it permanently: in Xcode choose **Product > Archive**, then
 **Distribute App > Copy App**, or simply drag the built
-`ClipVault.app` from `~/Library/Developer/Xcode/DerivedData/` into
+`CopyDrawer.app` from `~/Library/Developer/Xcode/DerivedData/` into
 `/Applications/`. A Release build (`Product > Archive`, or scheme set to
 Release) is the Universal binary (Intel + Apple Silicon).
 
@@ -58,19 +58,19 @@ Release) is the Universal binary (Intel + Apple Silicon).
 Two macOS permissions — both are requested / needed for the full experience:
 
 1. **Accessibility — required for auto-paste.**
-   On first launch ClipVault shows the system Accessibility prompt.
+   On first launch Copy Drawer shows the system Accessibility prompt.
    Grant it in **System Settings > Privacy & Security > Accessibility >
-   ClipVault** (unlock with your password, tick ClipVault).
+   Copy Drawer** (unlock with your password, tick Copy Drawer).
    Without it, picking an item still copies it to the clipboard and
-   ClipVault shows a "Copied — press Cmd+V to paste" banner; you then
+   Copy Drawer shows a "Copied — press Cmd+V to paste" banner; you then
    paste manually. Nothing else breaks.
    - You can re-request it from **Settings > Privacy > Request…**.
 
 2. **Login Item — optional, for launch at login.**
-   Turn it on in ClipVault **Settings > Launch at login**. macOS may ask
+   Turn it on in Copy Drawer **Settings > Launch at login**. macOS may ask
    once to confirm adding the login item.
 
-No other permissions are needed. ClipVault does not ask for Full Disk
+No other permissions are needed. Copy Drawer does not ask for Full Disk
 Access, Screen Recording, or network access, and it makes no network
 calls at all.
 
@@ -105,9 +105,9 @@ Right-click the menu-bar icon > **Settings…**
 ## Privacy
 
 - History is a local JSON file + PNGs under the App Sandbox container
-  (`~/Library/Containers/com.amrkz.clipvault/Data/Library/Application Support/ClipVault/`).
+  (`~/Library/Containers/com.amrkz.copydrawer/Data/Library/Application Support/CopyDrawer/`).
   Delete that folder to wipe everything. An older unsandboxed history at
-  `~/Library/Application Support/ClipVault/` is not read automatically.
+  History from a previous unsandboxed install (a same-level Application Support folder under the old product name) is not read automatically.
 - Copies flagged `org.nspasteboard.ConcealedType` /
   `org.nspasteboard.TransientType` are never stored — this is how
   1Password, Bitwarden and Apple Passwords stay out of history. If a
@@ -118,9 +118,9 @@ Right-click the menu-bar icon > **Settings…**
 ## Project layout
 
 ```
-ClipVault.xcodeproj/            Xcode project (macOS 14.0, Universal)
-ClipVault/
-  ClipVaultApp.swift            @main — SwiftUI App, no main window
+CopyDrawer.xcodeproj/            Xcode project (macOS 14.0, Universal)
+CopyDrawer/
+  CopyDrawerApp.swift            @main — SwiftUI App, no main window
   AppDelegate.swift             Wires store + monitor + hotkey + popover
   ClipboardItem.swift           History model (Codable) + fuzzy match
   ClipboardMonitor.swift        0.5 s pasteboard poll, privacy filters
@@ -130,7 +130,11 @@ ClipVault/
   PopoverController.swift       Menu-bar item, popover, right-click menu
   LaunchAtLogin.swift           SMAppService launch at login
   Info.plist                    LSUIElement, category, copyright, export compliance
-  ClipVault.entitlements        App Sandbox (Mac App Store)
+  CopyDrawer.entitlements        App Sandbox (Mac App Store)
+  CopyDrawerIntents.swift        Shortcuts / Siri / Spotlight entities
+  CopyDrawerFocusFilter.swift    Focus filter (pause capture)
+  CopyDrawerAppearance.swift     Materials, with a macOS 26 glass fallback
+  ClipIntelligence.swift         Optional on-device summaries (macOS 26+)
   PrivacyInfo.xcprivacy         No tracking; UserDefaults reason CA92.1
   Assets.xcassets/              AppIcon (all sizes) + AccentColor
   Views/
@@ -141,10 +145,8 @@ ClipVault/
 
 ## Assumptions (decided, not asked)
 
-- **macOS only**, exactly like Maccy — no iPhone version (iOS cannot
-  monitor the clipboard in the background).
-- **Hotkey is fixed** at `Shift+Cmd+C` in v1 (Maccy's default). A
-  rebindable hotkey UI is a v1.1 item, not in this build.
+- **macOS only** — no iPhone version (iOS cannot monitor the clipboard in the background).
+- **Hotkey is fixed** at `Shift+Cmd+C` in v1. A rebindable hotkey UI is a later item, not in this build.
 - **App Sandbox and Hardened Runtime are on**, as required for the Mac
   App Store. The pasteboard monitor, the Carbon global hotkey, and
   `SMAppService` launch-at-login work inside the sandbox. Auto-paste
@@ -152,7 +154,16 @@ ClipVault/
   not a sandbox entitlement); without it, picking an item copies it and
   shows “Copied — press Cmd+V”. File copies store path strings only —
   the app does not read arbitrary file contents.
-- **No sync / iCloud.** History stays on one Mac, like Maccy's default.
+- **No sync / iCloud.** History stays on this Mac.
+- **Shortcuts, Siri and Spotlight.** The app exposes App Intents to open the
+  history, search it, fetch the latest clip, and copy an item back to the
+  clipboard. An optional, off-by-default setting (macOS 15+) can show history
+  in Spotlight on this Mac only. A Focus filter can pause capture while a
+  Focus is on.
+- **Appearance.** The interface uses system materials. Liquid Glass and
+  on-device Apple Intelligence summaries are compiled only with a macOS 26
+  SDK and run only on supported hardware; they are off or fall back on
+  earlier systems.
 - **Images are stored as PNG files**, not in the JSON, so history.json
   stays small.
 

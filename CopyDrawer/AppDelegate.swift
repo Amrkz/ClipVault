@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         HotKeyManager.shared.register()
+        Task { await SpotlightIndex.sync() }
 
         // If Accessibility was never granted, ask once — auto-paste needs it.
         // The prompt is only shown on first launch; afterwards the user can

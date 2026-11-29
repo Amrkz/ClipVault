@@ -3,7 +3,7 @@ import Foundation
 
 /// Polls the general pasteboard and records new copies.
 ///
-/// Maccy parity notes:
+/// Behaviour notes:
 /// - Default check interval 0.5 s, configurable 0.1–1.0 s in Settings.
 /// - Concealed / transient entries are ignored — this is how password
 ///   managers (1Password, Bitwarden, Apple Passwords) are kept out of
@@ -20,9 +20,13 @@ final class ClipboardMonitor {
     private var lastChangeCount: Int = 0
     private var isPaused = false
 
+    /// The running monitor, so App Intents can pause it around a paste.
+    static weak var active: ClipboardMonitor?
+
     init(store: HistoryStore = .shared) {
         self.store = store
         lastChangeCount = NSPasteboard.general.changeCount
+        ClipboardMonitor.active = self
     }
 
     // MARK: - Start / stop
@@ -71,6 +75,7 @@ final class ClipboardMonitor {
     func checkPasteboard() {
         let pb = NSPasteboard.general
         guard !isPaused else { return }
+        guard !FocusFilterState.pauseCapture else { return }
         guard pb.changeCount != lastChangeCount else { return }
         lastChangeCount = pb.changeCount
 

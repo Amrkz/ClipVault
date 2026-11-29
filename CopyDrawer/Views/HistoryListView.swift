@@ -3,7 +3,7 @@ import SwiftUI
 /// The popover: search on top, history list below (newest first, pinned
 /// section at the top when there is no search query).
 ///
-/// Keyboard (Maccy parity):
+/// Keyboard:
 /// - Up / Down: move selection
 /// - Enter: copy + auto-paste (Cmd+V, needs Accessibility)
 /// - Option + Enter: paste as plain text
@@ -53,6 +53,7 @@ struct HistoryListView: View {
             footer
         }
         .frame(width: 420, height: 480)
+        .background(.regularMaterial)
         .onAppear {
             selectedID = visibleItems.first?.id
             searchFocused = true
@@ -60,7 +61,7 @@ struct HistoryListView: View {
         .onChange(of: searchText) { _, _ in
             selectedID = visibleItems.first?.id
         }
-        .onReceive(NotificationCenter.default.publisher(for: .clipVaultCopyOnly)) { note in
+        .onReceive(NotificationCenter.default.publisher(for: .copyDrawerCopyOnly)) { note in
             if let item = note.object as? ClipboardItem {
                 copyOnlyText = item.previewText
                 showCopyOnlyNotice = true
