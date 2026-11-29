@@ -3,9 +3,10 @@ import Foundation
 
 /// Local-only history store.
 ///
-/// Storage layout (no network, no analytics, nothing leaves the Mac):
-///   ~/Library/Application Support/ClipVault/history.json
-///   ~/Library/Application Support/ClipVault/images/<uuid>.png
+/// Storage layout (no network, no analytics, nothing leaves the Mac).
+/// `FileManager` Application Support resolves to the App Sandbox container:
+///   ~/Library/Containers/com.amrkz.clipvault/Data/Library/Application Support/ClipVault/history.json
+///   …/ClipVault/images/<uuid>.png
 final class HistoryStore: ObservableObject {
 
     static let shared = HistoryStore()

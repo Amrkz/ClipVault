@@ -20,6 +20,7 @@
 		3A7C84E2346A60D01090909A /* RowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0624E59FC7D95269D147A8 /* RowView.swift */; };
 		5A048A5962D239BE0A1D024E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4D1FC7E20CAFB535E6B1E9F /* SettingsView.swift */; };
 		222F0DBFFE5EB23DCD3FD16F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5B04B2273026590A440D27C9 /* Assets.xcassets */; };
+		2F91D0A6C8E54B3D9A71E4B8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8E2C1A9B4D7F3056E1A0B4C2 /* PrivacyInfo.xcprivacy */; };
 		3354621689C05BFFFA9F29E6 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D224BC8410BA79BA0528B2C5 /* AppKit.framework */; };
 		5660D93CD4DBA08D6CC4FDBF /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 553261B5DA2A5974883BCD58 /* SwiftUI.framework */; };
 		5BB037C8AD8A92B69BF0597B /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 832476622C35D225A7543570 /* Carbon.framework */; };
@@ -43,6 +44,7 @@
 		5B04B2273026590A440D27C9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1507F021100E808DBE2FAA00 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A5E4D330D09838147C59EC3F /* ClipVault.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClipVault.entitlements; sourceTree = "<group>"; };
+		8E2C1A9B4D7F3056E1A0B4C2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		10B0A096302FF1C37C5C6C24 /* ClipVault.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClipVault.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D224BC8410BA79BA0528B2C5 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
 		553261B5DA2A5974883BCD58 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -89,6 +91,7 @@
 				AFAFDB77ADA728A2DDED88D4 /* PopoverController.swift */,
 				1507F021100E808DBE2FAA00 /* Info.plist */,
 				A5E4D330D09838147C59EC3F /* ClipVault.entitlements */,
+				8E2C1A9B4D7F3056E1A0B4C2 /* PrivacyInfo.xcprivacy */,
 				5B04B2273026590A440D27C9 /* Assets.xcassets */,
 				7EFEE443E878286B9201B84F /* Views */,
 			);
@@ -172,6 +175,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				222F0DBFFE5EB23DCD3FD16F /* Assets.xcassets in Resources */,
+				2F91D0A6C8E54B3D9A71E4B8 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -277,7 +281,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = PK946N7D6L;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ClipVault/Info.plist;
@@ -305,7 +309,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = PK946N7D6L;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ClipVault/Info.plist;

@@ -54,9 +54,15 @@ final class PasteboardService {
                 pb.writeObjects([image])
             }
         case .files:
-            let urls = item.fileURLs.compactMap { URL(fileURLWithPath: $0) as NSURL }
+            // Store only path strings; do not read file contents. Writing the
+            // file URLs back onto the pasteboard does not require the sandbox
+            // to open those paths. If none can be reconstructed, fall back to
+            // the path summary as plain text so a paste still does something.
+            let urls = item.fileURLs.map { URL(fileURLWithPath: $0) as NSURL }
             if !urls.isEmpty {
                 pb.writeObjects(urls)
+            } else if !item.text.isEmpty {
+                pb.setString(item.text, forType: .string)
             }
         }
     }

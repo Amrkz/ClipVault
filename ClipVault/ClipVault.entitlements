@@ -2,8 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- No App Sandbox: ClipVault is for personal use and needs to read the
-	     system pasteboard and simulate Cmd+V (Accessibility). Sandboxing
-	     would block both. Do not add com.apple.security.app-sandbox. -->
+	<!-- App Sandbox is required for the Mac App Store. Pasteboard
+	     monitoring, Carbon RegisterEventHotKey, and SMAppService
+	     launch-at-login work inside the sandbox with no extra
+	     entitlements. Auto-paste via a CGEvent Cmd+V uses Accessibility
+	     (a TCC permission, not a sandbox entitlement) and degrades to
+	     "Copied — press Cmd+V" when it is not granted. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
 </dict>
 </plist>

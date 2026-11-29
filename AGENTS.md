@@ -11,11 +11,12 @@ Everything is local: no network, no analytics, no sync.
 ## Build and run
 
 ```sh
-# Universal Release build (arm64 + x86_64), ad-hoc signed
+# Universal Release build (arm64 + x86_64), team-signed, sandboxed
 xcodebuild -project ClipVault.xcodeproj -scheme ClipVault -configuration Release \
-  -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
-  CODE_SIGN_IDENTITY="-" build
+  -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
 # Output: build/Build/Products/Release/ClipVault.app
+# Confirm sandbox + hardened runtime:
+#   codesign -d --entitlements - --xml build/Build/Products/Release/ClipVault.app
 ```
 
 - Always pass `ONLY_ACTIVE_ARCH=NO`, or the binary is single-architecture.
@@ -30,8 +31,8 @@ xcodebuild -project ClipVault.xcodeproj -scheme ClipVault -configuration Release
 | `ClipVaultApp.swift`, `AppDelegate.swift` | Entry point; wires store, monitor, popover and hotkey. `LSUIElement` app: no Dock icon, no main window. |
 | `ClipboardMonitor.swift` | Polls `NSPasteboard` (default 0.5 s), skips concealed/transient copies and ignored apps. |
 | `ClipboardItem.swift` | Item model: text, rich text (RTF), image, files. |
-| `HistoryStore.swift` | Persistence (`~/Library/Application Support/ClipVault/history.json`, images as PNGs), search, pin, limit. Owns the `UserDefaults` keys. |
-| `PasteboardService.swift` | Writes items back to the pasteboard; auto-paste via a simulated Cmd+V. |
+| `HistoryStore.swift` | Persistence (Application Support inside the App Sandbox container, images as PNGs), search, pin, limit. Owns the `UserDefaults` keys. |
+| `PasteboardService.swift` | Writes items back to the pasteboard; auto-paste via a simulated Cmd+V (Accessibility; falls back to copy-only). |
 | `PopoverController.swift` | Status item, popover, right-click menu, Settings window. |
 | `HotKeyManager.swift` | Global hotkey (Shift+Cmd+C) through Carbon. |
 | `LaunchAtLogin.swift` | `SMAppService` wrapper. |
@@ -49,8 +50,12 @@ xcodebuild -project ClipVault.xcodeproj -scheme ClipVault -configuration Release
   Option+Return (plain text), Cmd+1…9, Cmd+P, Delete, Cmd+Delete, Esc.
 - **Quick-pick numbers must match list order.** A row's `index` is
   `pinned count + position`, the same order as `visibleItems`.
-- **No App Sandbox.** The app reads the system pasteboard and simulates
-  Cmd+V. Never add `com.apple.security.app-sandbox` to the entitlements.
+- **App Sandbox stays on** (`com.apple.security.app-sandbox` in
+  `ClipVault.entitlements`). Add further entitlements only when a feature
+  truly needs them. The pasteboard monitor, Carbon hotkey, and
+  `SMAppService` launch-at-login need none. Auto-paste is Accessibility,
+  not a sandbox entitlement, and must keep working without it
+  (“Copied — press Cmd+V”).
 - Prefer small, focused edits. Match the surrounding style.
 
 ## Gotchas

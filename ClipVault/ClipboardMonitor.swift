@@ -100,6 +100,8 @@ final class ClipboardMonitor {
 
         // Files first: a file copy also carries a string (the path), so
         // check for file URLs before falling through to plain text.
+        // Only the path strings are stored — the sandbox must not (and
+        // does not) read the file contents of arbitrary user paths.
         if types.contains(.fileURL) || types.contains(.URL) {
             if let urls = pb.readObjects(forClasses: [NSURL.self], options: nil) as? [URL],
                !urls.isEmpty {

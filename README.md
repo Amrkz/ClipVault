@@ -29,7 +29,7 @@ navigate, search, and paste previous clipboard contents.
 | Ignores concealed / transient copies (password managers) | Yes |
 | Per-app ignore list | Yes, in Settings |
 | Launch at login | Yes (`SMAppService`) |
-| Local storage | `~/Library/Application Support/ClipVault/history.json`, images as PNGs in `images/` |
+| Local storage | App Sandbox container: `~/Library/Containers/com.amrkz.clipvault/Data/Library/Application Support/ClipVault/` |
 
 ## Build — on your Mac (Intel MacBook Pro 2019, Sequoia)
 
@@ -39,10 +39,10 @@ navigate, search, and paste previous clipboard contents.
 2. Double-click **`ClipVault.xcodeproj`** — it opens in Xcode.
 3. At the top of the Xcode window, select the scheme **ClipVault** and the
    destination **My Mac**.
-4. If Xcode asks about signing: select your personal team in
+4. If Xcode asks about signing: select your team in
    **ClipVault target > Signing & Capabilities** (Signing: Automatically
-   manage signing). No paid Developer account is needed to run it on your
-   own Mac.
+   manage signing). The project is set up for Apple team `PK946N7D6L`.
+   App Sandbox and the Hardened Runtime are on (required for the Mac App Store).
 5. Press **`Cmd+R`** (Product > Run). ClipVault appears in the menu bar
    (clipboard icon). There is no Dock icon and no main window — that is
    by design.
@@ -104,9 +104,10 @@ Right-click the menu-bar icon > **Settings…**
 
 ## Privacy
 
-- History is a local JSON file + PNGs under
-  `~/Library/Application Support/ClipVault/`. Delete that folder to wipe
-  everything.
+- History is a local JSON file + PNGs under the App Sandbox container
+  (`~/Library/Containers/com.amrkz.clipvault/Data/Library/Application Support/ClipVault/`).
+  Delete that folder to wipe everything. An older unsandboxed history at
+  `~/Library/Application Support/ClipVault/` is not read automatically.
 - Copies flagged `org.nspasteboard.ConcealedType` /
   `org.nspasteboard.TransientType` are never stored — this is how
   1Password, Bitwarden and Apple Passwords stay out of history. If a
@@ -128,8 +129,9 @@ ClipVault/
   HotKeyManager.swift           Carbon RegisterEventHotKey (Shift+Cmd+C)
   PopoverController.swift       Menu-bar item, popover, right-click menu
   LaunchAtLogin.swift           SMAppService launch at login
-  Info.plist                    LSUIElement=true, bundle com.amrkz.clipvault
-  ClipVault.entitlements        No App Sandbox (personal use)
+  Info.plist                    LSUIElement, category, copyright, export compliance
+  ClipVault.entitlements        App Sandbox (Mac App Store)
+  PrivacyInfo.xcprivacy         No tracking; UserDefaults reason CA92.1
   Assets.xcassets/              AppIcon (all sizes) + AccentColor
   Views/
     HistoryListView.swift       Popover: search + list + keyboard
@@ -143,10 +145,13 @@ ClipVault/
   monitor the clipboard in the background).
 - **Hotkey is fixed** at `Shift+Cmd+C` in v1 (Maccy's default). A
   rebindable hotkey UI is a v1.1 item, not in this build.
-- **No App Sandbox.** Required so the app can read the system pasteboard
-  freely and simulate Cmd+V. This is a personal-use app, not for the
-  Mac App Store as-is (the Store would need sandbox + entitlements
-  rework, and auto-paste via CGEvent is not sandbox-friendly).
+- **App Sandbox and Hardened Runtime are on**, as required for the Mac
+  App Store. The pasteboard monitor, the Carbon global hotkey, and
+  `SMAppService` launch-at-login work inside the sandbox. Auto-paste
+  still uses a CGEvent Cmd+V, which needs Accessibility (a TCC prompt,
+  not a sandbox entitlement); without it, picking an item copies it and
+  shows “Copied — press Cmd+V”. File copies store path strings only —
+  the app does not read arbitrary file contents.
 - **No sync / iCloud.** History stays on one Mac, like Maccy's default.
 - **Images are stored as PNG files**, not in the JSON, so history.json
   stays small.
