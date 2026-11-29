@@ -151,15 +151,13 @@ ClipVault/
 - **Images are stored as PNG files**, not in the JSON, so history.json
   stays small.
 
-## NOT yet verified
+## Verified
 
-- **No Xcode build has been run.** This project was written on a Linux
-  VM with no Xcode / Swift toolchain, so it has **not been compiled**.
-  The first build is on your Mac (steps above). Brace/paren balance,
-  JSON/plist validity, and that every file in `project.pbxproj` exists
-  (and vice versa) were checked mechanically, but only Xcode can prove
-  it compiles. If Xcode reports an error, send the exact error text
-  back and it will be fixed.
-- The Carbon hotkey, CGEvent auto-paste, and `SMAppService` launch-at-
-  login paths are standard macOS APIs, but their first live run is on
-  your Mac — especially the Accessibility prompt flow.
+- **First Xcode build succeeded 2026-11-29** on Intel MacBook Pro 2019,
+  macOS Sequoia. The app runs from the menu bar.
+- **Accessibility prompt appeared on first launch; after granting it,
+  auto-paste works.** Without it, picking an item still copies it and
+  shows a "Copied — press Cmd+V to paste" banner.
+- The Carbon hotkey (`Shift+Cmd+C`) and `SMAppService` launch-at-login
+  paths are standard macOS APIs; their live behaviour beyond the
+  first run is still to be confirmed separately if you enable them.
