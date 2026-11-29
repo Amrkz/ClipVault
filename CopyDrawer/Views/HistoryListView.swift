@@ -119,6 +119,8 @@ struct HistoryListView: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 14))
                 .focused($searchFocused)
+                .environment(\.layoutDirection, SearchNormalizer.hasStrongRTL(searchText) ? .rightToLeft : .leftToRight)
+                .multilineTextAlignment(SearchNormalizer.hasStrongRTL(searchText) ? .trailing : .leading)
             if !searchText.isEmpty {
                 Button(action: { searchText = "" }) {
                     Image(systemName: "xmark.circle.fill")
@@ -194,8 +196,14 @@ struct HistoryListView: View {
                     }
                     sectionHeader(isSearching ? "\(visibleItems.count) results" : "History",
                                   top: (!isSearching && !pinnedVisible.isEmpty) ? 10 : 6)
-                    ForEach(Array(unpinnedVisible.enumerated()), id: \.element.id) { index, item in
-                        row(for: item, index: pinnedVisible.count + index)
+                    if isSearching {
+                        ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                            row(for: item, index: index)
+                        }
+                    } else {
+                        ForEach(Array(unpinnedVisible.enumerated()), id: \.element.id) { index, item in
+                            row(for: item, index: pinnedVisible.count + index)
+                        }
                     }
                 }
                 .padding(.horizontal, 8)

@@ -91,13 +91,16 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
         return formatter.string(from: createdAt)
     }
 
-    /// Simple fuzzy match: every character of `query` must appear in order
-    /// in `text` (case-insensitive). Empty query matches everything.
+    /// Search match. Uses `SearchNormalizer` so Arabic tashkeet / alef forms
+    /// and Latin diacritics do not block a hit, then falls back to an
+    /// in-order fuzzy match on the normalized strings. Empty query matches all.
     func matches(query: String) -> Bool {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let q = SearchNormalizer.normalize(query)
         guard !q.isEmpty else { return true }
-        let haystack = previewText.lowercased()
+        let haystack = SearchNormalizer.normalize(previewText)
         if haystack.contains(q) { return true }
+        let source = SearchNormalizer.normalize(sourceAppName ?? "")
+        if !source.isEmpty, source.contains(q) { return true }
         var hayIndex = haystack.startIndex
         for ch in q {
             guard let found = haystack[hayIndex...].firstIndex(of: ch) else { return false }

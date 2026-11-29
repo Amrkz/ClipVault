@@ -131,6 +131,7 @@ CopyDrawer/
   LaunchAtLogin.swift           SMAppService launch at login
   Info.plist                    LSUIElement, category, copyright, export compliance
   CopyDrawer.entitlements        App Sandbox (Mac App Store)
+  SearchNormalizer.swift         Arabic-aware search folding + RTL detection
   CopyDrawerIntents.swift        Shortcuts / Siri / Spotlight entities
   CopyDrawerFocusFilter.swift    Focus filter (pause capture)
   CopyDrawerAppearance.swift     Materials, with a macOS 26 glass fallback
@@ -155,6 +156,7 @@ CopyDrawer/
   shows “Copied — press Cmd+V”. File copies store path strings only —
   the app does not read arbitrary file contents.
 - **No sync / iCloud.** History stays on this Mac.
+- **Arabic-aware search.** Queries match Arabic text with or without tashkeet, and alef / taa marbuta / yeh forms are folded together. Rows whose text is right-to-left lay out the preview accordingly; chrome stays left-to-right.
 - **Shortcuts, Siri and Spotlight.** The app exposes App Intents to open the
   history, search it, fetch the latest clip, and copy an item back to the
   clipboard. An optional, off-by-default setting (macOS 15+) can show history

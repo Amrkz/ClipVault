@@ -17,6 +17,8 @@ struct RowView: View {
 
     private var primary: Color { isSelected ? .white : .primary }
     private var secondary: Color { isSelected ? .white.opacity(0.85) : .secondary }
+    private var isRTL: Bool { SearchNormalizer.hasStrongRTL(item.previewText) }
+    private var previewAlignment: HorizontalAlignment { isRTL ? .trailing : .leading }
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -26,7 +28,7 @@ struct RowView: View {
                 .frame(width: 18, height: 18)
                 .padding(.top, 1)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: previewAlignment, spacing: 2) {
                 if item.type == .image, let image = store.image(for: item) {
                     Image(nsImage: image)
                         .resizable()
@@ -40,11 +42,16 @@ struct RowView: View {
                     .foregroundColor(primary)
                     .lineLimit(2)
                     .truncationMode(.tail)
+                    .multilineTextAlignment(isRTL ? .trailing : .leading)
+                    .frame(maxWidth: .infinity, alignment: isRTL ? .trailing : .leading)
+                    .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
                 Text(metadata)
                     .font(.system(size: 11.5))
                     .foregroundColor(secondary)
                     .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: isRTL ? .trailing : .leading)
             }
+            .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
 
             Spacer(minLength: 4)
 

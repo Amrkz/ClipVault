@@ -32,6 +32,7 @@
 		C0D8000000000000000000B4 /* CopyDrawerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000A4 /* CopyDrawerIntents.swift */; };
 		C0D8000000000000000000D1 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000C1 /* AppIntents.framework */; };
 		C0D8000000000000000000D2 /* CoreSpotlight.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D8000000000000000000C2 /* CoreSpotlight.framework */; };
+		C0D800000000000000000101 /* SearchNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000100 /* SearchNormalizer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -63,6 +64,7 @@
 		C0D8000000000000000000A4 /* CopyDrawerIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyDrawerIntents.swift; sourceTree = "<group>"; };
 		C0D8000000000000000000C1 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		C0D8000000000000000000C2 /* CoreSpotlight.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreSpotlight.framework; path = System/Library/Frameworks/CoreSpotlight.framework; sourceTree = SDKROOT; };
+		C0D800000000000000000100 /* SearchNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchNormalizer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -107,6 +109,7 @@
 				C0D8000000000000000000A2 /* ClipIntelligence.swift */,
 				C0D8000000000000000000A3 /* CopyDrawerFocusFilter.swift */,
 				C0D8000000000000000000A4 /* CopyDrawerIntents.swift */,
+				C0D800000000000000000100 /* SearchNormalizer.swift */,
 				1507F021100E808DBE2FAA00 /* Info.plist */,
 				A5E4D330D09838147C59EC3F /* CopyDrawer.entitlements */,
 				8E2C1A9B4D7F3056E1A0B4C2 /* PrivacyInfo.xcprivacy */,
@@ -220,6 +223,7 @@
 				C0D8000000000000000000B2 /* ClipIntelligence.swift in Sources */,
 				C0D8000000000000000000B3 /* CopyDrawerFocusFilter.swift in Sources */,
 				C0D8000000000000000000B4 /* CopyDrawerIntents.swift in Sources */,
+				C0D800000000000000000101 /* SearchNormalizer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
