@@ -44,6 +44,10 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
     /// Bundle ID of the app that was frontmost when the copy happened.
     var sourceAppBundleID: String?
     var sourceAppName: String?
+    /// True when `SecretDetector` flagged the text at capture time.
+    var isSecret: Bool
+    /// When set, unpinned secrets are deleted at this time. Pins never expire.
+    var expiresAt: Date?
 
     init(
         id: UUID = UUID(),
@@ -55,7 +59,9 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
         fileURLs: [String] = [],
         pinned: Bool = false,
         sourceAppBundleID: String? = nil,
-        sourceAppName: String? = nil
+        sourceAppName: String? = nil,
+        isSecret: Bool = false,
+        expiresAt: Date? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -67,9 +73,55 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
         self.pinned = pinned
         self.sourceAppBundleID = sourceAppBundleID
         self.sourceAppName = sourceAppName
+        self.isSecret = isSecret
+        self.expiresAt = expiresAt
     }
 
-    /// One-line preview used by the row and by fuzzy search.
+    enum CodingKeys: String, CodingKey {
+        case id, createdAt, type, text, rtfData, imageFileName, fileURLs
+        case pinned, sourceAppBundleID, sourceAppName, isSecret, expiresAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
+        type = try c.decode(ClipboardItemType.self, forKey: .type)
+        text = try c.decode(String.self, forKey: .text)
+        rtfData = try c.decodeIfPresent(Data.self, forKey: .rtfData)
+        imageFileName = try c.decodeIfPresent(String.self, forKey: .imageFileName)
+        fileURLs = try c.decodeIfPresent([String].self, forKey: .fileURLs) ?? []
+        pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        sourceAppBundleID = try c.decodeIfPresent(String.self, forKey: .sourceAppBundleID)
+        sourceAppName = try c.decodeIfPresent(String.self, forKey: .sourceAppName)
+        isSecret = try c.decodeIfPresent(Bool.self, forKey: .isSecret) ?? false
+        expiresAt = try c.decodeIfPresent(Date.self, forKey: .expiresAt)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(createdAt, forKey: .createdAt)
+        try c.encode(type, forKey: .type)
+        try c.encode(text, forKey: .text)
+        try c.encodeIfPresent(rtfData, forKey: .rtfData)
+        try c.encodeIfPresent(imageFileName, forKey: .imageFileName)
+        try c.encode(fileURLs, forKey: .fileURLs)
+        try c.encode(pinned, forKey: .pinned)
+        try c.encodeIfPresent(sourceAppBundleID, forKey: .sourceAppBundleID)
+        try c.encodeIfPresent(sourceAppName, forKey: .sourceAppName)
+        try c.encode(isSecret, forKey: .isSecret)
+        try c.encodeIfPresent(expiresAt, forKey: .expiresAt)
+    }
+
+    /// One-line preview used by the row (masked when the item is a secret).
+    var displayPreview: String {
+        if isSecret { return SecretDetector.maskedPreview(text) }
+        return previewText
+    }
+
+    /// One-line preview used by search. Secrets still search the real text
+    /// in-app only; the UI and Shortcuts show `displayPreview`.
     var previewText: String {
         let single = text
             .replacingOccurrences(of: "\n", with: " ")

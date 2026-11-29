@@ -37,7 +37,7 @@ struct RowView: View {
                         .cornerRadius(7)
                         .padding(.bottom, 2)
                 }
-                Text(highlighted(item.previewText))
+                Text(highlighted(item.displayPreview))
                     .font(.system(size: 13.5))
                     .foregroundColor(primary)
                     .lineLimit(2)
@@ -91,7 +91,24 @@ struct RowView: View {
     }
 
     private var metadata: String {
-        var parts = [item.type.displayName]
+        var parts: [String] = []
+        if item.isSecret {
+            parts.append("Secret")
+            if let end = item.expiresAt, !item.pinned {
+                let remaining = end.timeIntervalSinceNow
+                if remaining <= 0 {
+                    parts.append("expiring")
+                } else if remaining < 60 {
+                    parts.append("expires in \(Int(remaining.rounded(.up)))s")
+                } else if remaining < 3600 {
+                    parts.append("expires in \(Int((remaining / 60).rounded(.up)))m")
+                } else {
+                    parts.append("expires in \(Int((remaining / 3600).rounded(.up)))h")
+                }
+            }
+        } else {
+            parts.append(item.type.displayName)
+        }
         if let app = item.sourceAppName, !app.isEmpty { parts.append(app) }
         parts.append(item.shortDate)
         return parts.joined(separator: " · ")

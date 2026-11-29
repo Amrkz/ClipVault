@@ -63,7 +63,7 @@ struct HistoryListView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .copyDrawerCopyOnly)) { note in
             if let item = note.object as? ClipboardItem {
-                copyOnlyText = item.previewText
+                copyOnlyText = item.displayPreview
                 showCopyOnlyNotice = true
             }
         }
@@ -241,6 +241,9 @@ struct HistoryListView: View {
                 }
                 Divider()
                 Button(item.pinned ? "Unpin" : "Pin") { store.togglePin(item) }
+                if item.isSecret, item.expiresAt != nil {
+                    Button("Keep (don't expire)") { store.keepSecret(item) }
+                }
                 Button("Delete", role: .destructive) { store.remove(item) }
             }
     }

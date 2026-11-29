@@ -37,6 +37,7 @@ xcodebuild -project CopyDrawer.xcodeproj -scheme CopyDrawer -configuration Relea
 | `HotKeyManager.swift` | Global hotkey (Shift+Cmd+C) through Carbon. |
 | `LaunchAtLogin.swift` | `SMAppService` wrapper. |
 | `SearchNormalizer.swift` | Arabic/Latin search folding and RTL detection. |
+| `SecretDetector.swift` | Detects tokens/keys, masks previews, expiry policy. |
 | `CopyDrawerIntents.swift` | App Intents, Spotlight entity index (macOS 15+, opt-in). |
 | `CopyDrawerFocusFilter.swift` | Focus filter that can pause capture. |
 | `CopyDrawerAppearance.swift` | Shared material/glass surface modifier. |

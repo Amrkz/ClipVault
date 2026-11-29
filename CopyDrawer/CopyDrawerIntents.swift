@@ -29,7 +29,7 @@ struct ClipboardItemEntity: AppEntity, Identifiable, Hashable {
     init(_ item: ClipboardItem) {
         self.init(
             id: item.id,
-            title: String(item.previewText.prefix(200)),
+            title: String(item.displayPreview.prefix(200)),
             createdAt: item.createdAt,
             sourceAppName: item.sourceAppName
         )
@@ -106,7 +106,7 @@ enum SpotlightIndex {
         guard #available(macOS 15.0, *) else { return }
         do {
             if isEnabled {
-                let entities = HistoryStore.shared.items.map(ClipboardItemEntity.init)
+                let entities = HistoryStore.shared.items.filter { !$0.isSecret }.map(ClipboardItemEntity.init)
                 try await CSSearchableIndex.default().indexAppEntities(entities)
             } else {
                 try await CSSearchableIndex.default().deleteAllSearchableItems()

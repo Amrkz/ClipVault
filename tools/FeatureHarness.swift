@@ -83,9 +83,35 @@ enum FeatureHarness {
         expect(!matches("مرحبا", query: "xyz"), "non-matching query fails")
     }
 
+
+    static func runSecrets() {
+        section("SecretDetector")
+
+        expect(SecretDetector.detect("hello world") == nil, "plain prose is not a secret")
+        expect(SecretDetector.detect("AKIAIOSFODNN7EXAMPLE") == .awsAccessKey, "AWS example access key")
+        expect(SecretDetector.detect("prefix AKIAIOSFODNN7EXAMPLE suffix") == .awsAccessKey, "AWS key inside text")
+        expect(SecretDetector.detect("ghp_abcdefghijklmnopqrstuvwxyz0123456789") == .githubToken, "GitHub ghp_ token")
+        expect(SecretDetector.detect("github_pat_abcdefghijklmnopqrstuvwxyz012345") == .githubToken, "GitHub fine-grained pat")
+        expect(SecretDetector.detect("xoxb-1234567890-abcdefghij") == .slackToken, "Slack bot token")
+        expect(SecretDetector.detect("sk_live_abcdefghijklmnopqrstuv") == .stripeKey, "Stripe live secret")
+        expect(SecretDetector.detect("sk_test_abcdefghijklmnopqrstuv") == .stripeKey, "Stripe test secret")
+        let jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signaturexx"
+        expect(SecretDetector.detect(jwt) == .jwt, "JWT")
+        expect(SecretDetector.detect("AIzaSyA-abcdefghijklmnopqrstuvwxyz12345") == .googleAPIKey, "Google API key length")
+        let pem = "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA0l8\n-----END RSA PRIVATE KEY-----"
+        expect(SecretDetector.detect(pem) == .privateKey, "PEM private key")
+        expect(SecretDetector.detect("-----BEGIN CERTIFICATE-----\nabc\n-----END CERTIFICATE-----") == nil,
+               "a certificate alone is not a private key")
+
+        let mask = SecretDetector.maskedPreview("AKIAIOSFODNN7EXAMPLE")
+        expect(mask.contains("••••"), "mask uses bullets")
+        expect(!mask.contains("AKIA"), "mask does not include the key")
+        expect(mask.contains("20 characters"), "mask mentions length")
+    }
+
     static func main() {
         runArabic()
-        // Additional feature sections are appended as they land.
+        runSecrets()
         if failures == 0 {
             print("\nAll checks passed.")
         } else {

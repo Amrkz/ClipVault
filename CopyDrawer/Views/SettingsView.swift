@@ -16,6 +16,7 @@ struct SettingsView: View {
     @State private var ignoredApps: [String] = []
     @State private var confirmClear = false
     @AppStorage("spotlightIndexingEnabled") private var spotlightIndexing = false
+    @AppStorage("secretExpirySeconds") private var secretExpirySeconds = 15 * 60.0
 
     private var accessibilityGranted: Bool {
         PasteboardService.shared.isAccessibilityGranted
@@ -152,6 +153,21 @@ struct SettingsView: View {
                     }
                 }
             }
+            divider
+            row {
+                Text("Auto-delete detected secrets")
+                Spacer()
+                Picker("", selection: $secretExpirySeconds) {
+                    Text("Off").tag(0.0)
+                    Text("1 minute").tag(60.0)
+                    Text("5 minutes").tag(5 * 60.0)
+                    Text("15 minutes").tag(15 * 60.0)
+                    Text("1 hour").tag(60 * 60.0)
+                }
+                .labelsHidden()
+                .frame(maxWidth: 140)
+            }
+            note("Known tokens and private keys are masked in the list. When a time is set, unpinned secrets are deleted after it. Pin or choose Keep to retain one. Concealed copies from password managers are never stored.")
             divider
             if FocusFilterState.pauseCapture {
                 divider

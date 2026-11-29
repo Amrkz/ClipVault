@@ -12,6 +12,7 @@ final class HistoryStore: ObservableObject {
     static let shared = HistoryStore()
 
     @Published private(set) var items: [ClipboardItem] = []
+    private var expiryTimer: Timer?
 
     /// UserDefaults keys — shared with SettingsView.
     static let historyLimitKey = "historyLimit"
@@ -51,6 +52,7 @@ final class HistoryStore: ObservableObject {
 
     init() {
         load()
+        startExpiryTimer()
     }
 
     // MARK: - Persistence
@@ -92,11 +94,18 @@ final class HistoryStore: ObservableObject {
     /// Adds an item. Returns false when it is an exact consecutive duplicate.
     @discardableResult
     func add(_ item: ClipboardItem) -> Bool {
-        if let first = items.first, first.dedupKey == item.dedupKey {
+        var incoming = item
+        if !incoming.isSecret, let _ = SecretDetector.detect(incoming.text) {
+            incoming.isSecret = true
+            let ttl = SecretDetector.expirySeconds
+            if ttl > 0 { incoming.expiresAt = Date().addingTimeInterval(ttl) }
+        }
+        if let first = items.first, first.dedupKey == incoming.dedupKey {
             return false
         }
-        items.insert(item, at: 0)
+        items.insert(incoming, at: 0)
         enforceLimit()
+        purgeExpiredSecrets()
         save()
         return true
     }
@@ -112,7 +121,47 @@ final class HistoryStore: ObservableObject {
     func togglePin(_ item: ClipboardItem) {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         items[index].pinned.toggle()
+        // Pinned items are never auto-deleted.
+        if items[index].pinned { items[index].expiresAt = nil }
         save()
+    }
+
+    /// Clears the expiry on a secret so it stays (still masked) until deleted by hand.
+    func keepSecret(_ item: ClipboardItem) {
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        items[index].expiresAt = nil
+        save()
+    }
+
+    func startExpiryTimer() {
+        expiryTimer?.invalidate()
+        expiryTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            self?.purgeExpiredSecrets()
+        }
+        if let expiryTimer {
+            RunLoop.main.add(expiryTimer, forMode: .common)
+        }
+        purgeExpiredSecrets()
+    }
+
+    /// Deletes unpinned secrets whose `expiresAt` has passed. Pinned items are kept.
+    @discardableResult
+    func purgeExpiredSecrets() -> Int {
+        let now = Date()
+        let expired = items.filter { item in
+            guard item.isSecret, !item.pinned, let end = item.expiresAt else { return false }
+            return end <= now
+        }
+        guard !expired.isEmpty else { return 0 }
+        for item in expired {
+            if item.type == .image, let name = item.imageFileName {
+                try? FileManager.default.removeItem(at: imagesDirectory.appendingPathComponent(name))
+            }
+        }
+        let gone = Set(expired.map(\.id))
+        items.removeAll { gone.contains($0.id) }
+        save()
+        return expired.count
     }
 
     /// Clears everything except pinned items. Also deletes orphaned images.
