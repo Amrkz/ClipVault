@@ -137,6 +137,8 @@ CopyDrawer/
   PasteRules.swift               Per-destination paste behaviour
   TrackerURLCleaner.swift        Denylist cleanup of tracker query parameters
   SourceJump.swift               Open a copied http(s) link or switch to the source app
+  ClipboardDiff.swift            Line- and word-level diff of two text clips
+  Views/ClipboardDiffView.swift  Compare sheet
   CopyDrawerIntents.swift        Shortcuts / Siri / Spotlight entities
   CopyDrawerFocusFilter.swift    Focus filter (pause capture)
   CopyDrawerAppearance.swift     Materials, with a macOS 26 glass fallback
@@ -161,6 +163,7 @@ CopyDrawer/
   shows “Copied — press Cmd+V”. File copies store path strings only —
   the app does not read arbitrary file contents.
 - **No sync / iCloud.** History stays on this Mac.
+- **Compare two clips.** The row menu can compare two text items and highlight lines or words that were added or removed.
 - **Jump back to source.** If a clip recorded the source app or an http(s) URL that was already on the pasteboard, the row menu can switch to that app or open the link. File URLs are not opened.
 - **URL tracker cleanup.** Known campaign and click-id parameters are stripped from copied http(s) links. Other query items are kept.
 - **Per-app paste rules.** Choose, for a destination app, whether paste uses default behaviour, always goes as plain text, or only copies (no auto-paste).

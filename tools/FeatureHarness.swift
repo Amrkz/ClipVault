@@ -250,23 +250,47 @@ enum FeatureHarness {
 
     static func runSourceJump() {
         section("SourceJump")
-        var link = ClipboardItem(type: .text, text: "hello", sourceURL: "https://example.com/from-pb")
+        let link = ClipboardItem(type: .text, text: "hello", sourceURL: "https://example.com/from-pb")
         expect(SourceJump.canJump(to: link), "http sourceURL is jumpable")
         expect(SourceJump.pageURL(from: link)?.host == "example.com", "page URL parsed")
         expect(SourceJump.jumpTitle(for: link) == "Open Copied Link", "title for a link")
 
-        var fileLike = ClipboardItem(type: .text, text: "hello", sourceURL: "file:///tmp/secret")
+        let fileLike = ClipboardItem(type: .text, text: "hello", sourceURL: "file:///tmp/secret")
         expect(!SourceJump.canJump(to: fileLike), "file URLs are not jumpable")
 
-        var app = ClipboardItem(type: .text, text: "hello", sourceAppBundleID: "com.apple.Safari", sourceAppName: "Safari")
+        let app = ClipboardItem(type: .text, text: "hello", sourceAppBundleID: "com.apple.Safari", sourceAppName: "Safari")
         expect(SourceJump.canJump(to: app), "bundle ID is jumpable")
         expect(SourceJump.jumpTitle(for: app) == "Switch to Safari", "title uses app name")
 
-        var selfApp = ClipboardItem(type: .text, text: "hello", sourceAppBundleID: "com.amrkz.copydrawer")
+        let selfApp = ClipboardItem(type: .text, text: "hello", sourceAppBundleID: "com.amrkz.copydrawer")
         expect(!SourceJump.canJump(to: selfApp), "does not jump to Copy Drawer itself")
 
-        var empty = ClipboardItem(type: .text, text: "hello")
+        let empty = ClipboardItem(type: .text, text: "hello")
         expect(!SourceJump.canJump(to: empty), "no metadata means no jump")
+    }
+
+
+    static func runDiff() {
+        section("ClipboardDiff")
+        let a = "alpha\nbeta\ngamma"
+        let b = "alpha\nbeta2\ngamma\ndelta"
+        let lines = ClipboardDiff.lines(of: a, against: b)
+        let added = lines.filter { $0.polarity == .added }.map(\.text)
+        let removed = lines.filter { $0.polarity == .removed }.map(\.text)
+        let same = lines.filter { $0.polarity == .same }.map(\.text)
+        expect(same == ["alpha", "gamma"], "shared lines: \(same)")
+        expect(removed == ["beta"], "removed beta: \(removed)")
+        expect(added == ["beta2", "delta"], "added beta2 and delta: \(added)")
+
+        expect(ClipboardDiff.lines(of: "same", against: "same") == [DiffLine(polarity: .same, text: "same")],
+               "identical single line")
+        expect(ClipboardDiff.lines(of: "", against: "x") == [DiffLine(polarity: .added, text: "x")],
+               "empty vs one line is an addition")
+
+        let words = ClipboardDiff.preferred(of: "the quick fox", against: "the slow fox")
+        expect(words.contains(where: { $0.polarity == .removed && $0.text == "quick" }), "word-level removed quick")
+        expect(words.contains(where: { $0.polarity == .added && $0.text == "slow" }), "word-level added slow")
+        expect(ClipboardDiff.splitLines("a\n\nb") == ["a", "", "b"], "preserves empty lines")
     }
 
     static func main() {
@@ -276,6 +300,7 @@ enum FeatureHarness {
         runPasteRules()
         runTrackers()
         runSourceJump()
+        runDiff()
         if failures == 0 {
             print("\nAll checks passed.")
         } else {

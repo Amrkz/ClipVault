@@ -22,6 +22,8 @@ struct HistoryListView: View {
     @State private var showCopyOnlyNotice = false
     @State private var copyOnlyText = ""
     @FocusState private var searchFocused: Bool
+    @State private var compareFirst: ClipboardItem?
+    @State private var compareSecond: ClipboardItem?
 
     private var visibleItems: [ClipboardItem] {
         store.filtered(query: searchText)
@@ -45,6 +47,9 @@ struct HistoryListView: View {
             if showCopyOnlyNotice {
                 copyOnlyBanner
             }
+            if compareFirst != nil, compareSecond == nil {
+                compareBanner
+            }
             if store.isLocked {
                 lockedState
             } else if visibleItems.isEmpty {
@@ -62,6 +67,17 @@ struct HistoryListView: View {
         }
         .onChange(of: searchText) { _, _ in
             selectedID = visibleItems.first?.id
+        }
+        .sheet(isPresented: Binding(
+            get: { compareFirst != nil && compareSecond != nil },
+            set: { if !$0 { compareFirst = nil; compareSecond = nil } }
+        )) {
+            if let first = compareFirst, let second = compareSecond {
+                ClipboardDiffView(first: first, second: second) {
+                    compareFirst = nil
+                    compareSecond = nil
+                }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .copyDrawerCopyOnly)) { note in
             if let item = note.object as? ClipboardItem {
@@ -145,6 +161,27 @@ struct HistoryListView: View {
         .padding(.horizontal, 12)
         .padding(.top, 12)
         .padding(.bottom, 8)
+    }
+
+    private var compareBanner: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "arrow.left.arrow.right")
+            Text("Choose a second text clip to compare with “\(String((compareFirst?.displayPreview ?? "").prefix(24)))…”.")
+                .font(.system(size: 12))
+                .lineLimit(2)
+            Spacer()
+            Button("Cancel") { compareFirst = nil }
+                .buttonStyle(.plain)
+                .font(.system(size: 12, weight: .semibold))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(Theme.accent.opacity(0.14))
+        )
+        .padding(.horizontal, 12)
+        .padding(.bottom, 6)
     }
 
     private var copyOnlyBanner: some View {
@@ -252,7 +289,13 @@ struct HistoryListView: View {
             .id(item.id)
             .onTapGesture {
                 selectedID = item.id
-                onPick(item, false)
+                if let first = compareFirst, compareSecond == nil {
+                    if item.id != first.id, item.type == .text || item.type == .richText {
+                        compareSecond = item
+                    }
+                } else {
+                    onPick(item, false)
+                }
             }
             .contextMenu {
                 Button("Paste") { onPick(item, false) }
@@ -262,6 +305,9 @@ struct HistoryListView: View {
                 }
                 if SourceJump.canJump(to: item) {
                     Button(SourceJump.jumpTitle(for: item)) { _ = SourceJump.jump(to: item) }
+                }
+                if item.type == .text || item.type == .richText {
+                    Button("Compare with…") { compareFirst = item; compareSecond = nil }
                 }
                 Divider()
                 Button(item.pinned ? "Unpin" : "Pin") { store.togglePin(item) }
