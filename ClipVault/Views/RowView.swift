@@ -1,6 +1,11 @@
 import AppKit
 import SwiftUI
 
+enum Theme {
+    /// Brand accent from the ClipVault design (#0A64D8).
+    static let accent = Color(red: 10/255, green: 100/255, blue: 216/255)
+}
+
 /// One history row: type icon, two-line preview, metadata, pin marker and
 /// a ⌘1…9 quick-pick badge. The selected row is a solid accent fill.
 struct RowView: View {
@@ -8,6 +13,7 @@ struct RowView: View {
     let store: HistoryStore
     let isSelected: Bool
     let index: Int
+    var query: String = ""
 
     private var primary: Color { isSelected ? .white : .primary }
     private var secondary: Color { isSelected ? .white.opacity(0.85) : .secondary }
@@ -16,7 +22,7 @@ struct RowView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: item.type.systemImage)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundColor(isSelected ? .white : .accentColor)
+                .foregroundColor(isSelected ? .white : Theme.accent)
                 .frame(width: 18, height: 18)
                 .padding(.top, 1)
 
@@ -29,7 +35,7 @@ struct RowView: View {
                         .cornerRadius(7)
                         .padding(.bottom, 2)
                 }
-                Text(item.previewText)
+                Text(highlighted(item.previewText))
                     .font(.system(size: 13.5))
                     .foregroundColor(primary)
                     .lineLimit(2)
@@ -60,9 +66,21 @@ struct RowView: View {
         .padding(.horizontal, 10)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(isSelected ? Color.accentColor : Color.clear)
+                .fill(isSelected ? Theme.accent : Color.clear)
         )
         .contentShape(Rectangle())
+    }
+
+    private func highlighted(_ text: String) -> AttributedString {
+        var attr = AttributedString(text)
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty,
+              let range = attr.range(of: q, options: .caseInsensitive) else { return attr }
+        attr[range].backgroundColor = isSelected
+            ? Color.white.opacity(0.28)
+            : Color(red: 1, green: 0.878, blue: 0.541)
+        if !isSelected { attr[range].foregroundColor = Color.black }
+        return attr
     }
 
     private var metadata: String {

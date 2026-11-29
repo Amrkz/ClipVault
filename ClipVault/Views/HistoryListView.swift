@@ -21,6 +21,7 @@ struct HistoryListView: View {
     @State private var selectedID: UUID?
     @State private var showCopyOnlyNotice = false
     @State private var copyOnlyText = ""
+    @FocusState private var searchFocused: Bool
 
     private var visibleItems: [ClipboardItem] {
         store.filtered(query: searchText)
@@ -54,6 +55,7 @@ struct HistoryListView: View {
         .frame(width: 420, height: 480)
         .onAppear {
             selectedID = visibleItems.first?.id
+            searchFocused = true
         }
         .onChange(of: searchText) { _, _ in
             selectedID = visibleItems.first?.id
@@ -67,6 +69,10 @@ struct HistoryListView: View {
         .onKeyPress(.return, phases: .down) { press in
             guard let item = selectedItem() else { return .ignored }
             onPick(item, press.modifiers.contains(.option))
+            return .handled
+        }
+        .onKeyPress(.escape, phases: .down) { _ in
+            if !searchText.isEmpty { searchText = "" } else { onClose() }
             return .handled
         }
         .onKeyPress(.upArrow) {
@@ -111,6 +117,7 @@ struct HistoryListView: View {
             TextField("Search clipboard history", text: $searchText)
                 .textFieldStyle(.plain)
                 .font(.system(size: 14))
+                .focused($searchFocused)
             if !searchText.isEmpty {
                 Button(action: { searchText = "" }) {
                     Image(systemName: "xmark.circle.fill")
@@ -125,6 +132,10 @@ struct HistoryListView: View {
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(Color.primary.opacity(0.07))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .stroke(Theme.accent.opacity(searchFocused ? 0.45 : 0), lineWidth: 2)
         )
         .padding(.horizontal, 12)
         .padding(.top, 12)
@@ -171,28 +182,44 @@ struct HistoryListView: View {
     }
 
     private var historyList: some View {
-        List {
-            if !isSearching && !pinnedVisible.isEmpty {
-                Section("Pinned".uppercased()) {
-                    ForEach(Array(pinnedVisible.enumerated()), id: \.element.id) { index, item in
-                        row(for: item, index: index)
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    if !isSearching && !pinnedVisible.isEmpty {
+                        sectionHeader("Pinned", top: 6)
+                        ForEach(Array(pinnedVisible.enumerated()), id: \.element.id) { index, item in
+                            row(for: item, index: index)
+                        }
+                    }
+                    sectionHeader(isSearching ? "\(visibleItems.count) results" : "History",
+                                  top: (!isSearching && !pinnedVisible.isEmpty) ? 10 : 6)
+                    ForEach(Array(unpinnedVisible.enumerated()), id: \.element.id) { index, item in
+                        row(for: item, index: pinnedVisible.count + index)
                     }
                 }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 6)
             }
-            Section((isSearching ? "\(visibleItems.count) results" : "History").uppercased()) {
-                ForEach(Array(unpinnedVisible.enumerated()), id: \.element.id) { index, item in
-                    row(for: item, index: pinnedVisible.count + index)
-                }
+            .onChange(of: selectedID) { _, id in
+                if let id { proxy.scrollTo(id) }
             }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
+    }
+
+    private func sectionHeader(_ title: String, top: CGFloat) -> some View {
+        Text(title.uppercased())
+            .font(.system(size: 11, weight: .semibold))
+            .tracking(0.44)
+            .foregroundColor(.secondary)
+            .padding(.horizontal, 8)
+            .padding(.top, top)
+            .padding(.bottom, 4)
     }
 
     private func row(for item: ClipboardItem, index: Int) -> some View {
-        RowView(item: item, store: store, isSelected: selectedID == item.id, index: index)
-            .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
-            .listRowSeparator(.hidden)
+        RowView(item: item, store: store, isSelected: selectedID == item.id, index: index,
+                query: isSearching ? searchText : "")
+            .id(item.id)
             .onTapGesture {
                 selectedID = item.id
                 onPick(item, false)
@@ -215,8 +242,12 @@ struct HistoryListView: View {
             Spacer()
             hint("⏎", "paste")
             hint("⌥⏎", "plain")
-            hint("⌘P", "pin")
-            hint("⌫", "delete")
+            if isSearching {
+                hint("esc", "clear")
+            } else {
+                hint("⌘P", "pin")
+                hint("⌫", "delete")
+            }
         }
         .font(.system(size: 11.5))
         .foregroundColor(.secondary)

@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Settings window (opened from the menu-bar right-click menu).
+/// Laid out as one rounded card per topic, following the ClipVault design.
 struct SettingsView: View {
 
     var store: HistoryStore
@@ -13,125 +14,221 @@ struct SettingsView: View {
     @State private var launchAtLogin = false
     @State private var newIgnoredApp = ""
     @State private var ignoredApps: [String] = []
-    @State private var showClearedConfirmation = false
+    @State private var confirmClear = false
+
+    private var accessibilityGranted: Bool {
+        PasteboardService.shared.isAccessibilityGranted
+    }
 
     var body: some View {
-        Form {
-            Section("History") {
-                Stepper("Keep up to \(historyLimit) items", value: $historyLimit, in: 50...1000, step: 50)
-                Text("Pinned items are never removed by the limit.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                HStack {
-                    Text("Check clipboard every")
-                    Slider(value: $checkInterval, in: 0.1...1.0, step: 0.1)
-                        .onChange(of: checkInterval) { _, _ in onIntervalChanged() }
-                    Text(String(format: "%.1f s", checkInterval))
-                        .frame(width: 44, alignment: .trailing)
-                }
-                Text("Storage: \(store.supportDirectory.path)")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .textSelection(.enabled)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                historyCard
+                generalCard
+                ignoredCard
+                privacyCard
+                clearCard
             }
+            .padding(16)
+        }
+        .frame(width: 520, height: 640)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .onAppear {
+            ignoredApps = store.ignoredApps
+            launchAtLogin = LaunchAtLogin.isEnabled
+        }
+        .confirmationDialog("Clear history?", isPresented: $confirmClear) {
+            Button("Clear (keeps pinned)", role: .destructive) { store.clearUnpinned() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Pinned items are kept.")
+        }
+    }
 
-            Section("Startup") {
-                Toggle("Launch at login", isOn: $launchAtLogin)
+    // MARK: - Cards
+
+    private var historyCard: some View {
+        card("History") {
+            row {
+                Text("Keep up to")
+                Spacer()
+                Text("\(historyLimit) items").fontWeight(.semibold)
+                Stepper("", value: $historyLimit, in: 50...1000, step: 50)
+                    .labelsHidden()
+            }
+            divider
+            row {
+                Text("Check clipboard every")
+                Slider(value: $checkInterval, in: 0.1...1.0, step: 0.1)
+                    .tint(Theme.accent)
+                    .onChange(of: checkInterval) { _, _ in onIntervalChanged() }
+                Text(String(format: "%.1f s", checkInterval))
+                    .fontWeight(.semibold)
+                    .frame(width: 40, alignment: .trailing)
+            }
+            divider
+            note("Pinned items are never removed by the limit. Stored in \(store.supportDirectory.path)")
+        }
+    }
+
+    private var generalCard: some View {
+        card("General") {
+            row {
+                Text("Launch at login")
+                Spacer()
+                Toggle("", isOn: $launchAtLogin)
+                    .labelsHidden()
+                    .toggleStyle(.switch)
                     .onChange(of: launchAtLogin) { _, value in
                         LaunchAtLogin.setEnabled(value)
                         launchAtLoginStored = value
                     }
             }
-
-            Section("Hotkey") {
-                HStack {
-                    Text("Summon ClipVault")
-                    Spacer()
-                    Text(HotKeyManager.hotKeyDescription)
-                        .font(.system(.body, design: .monospaced))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color(nsColor: .controlBackgroundColor))
-                        .cornerRadius(6)
-                }
-                Text("The hotkey is fixed in this version (Shift + Cmd + C).")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+            divider
+            row {
+                Text("Summon ClipVault")
+                Spacer()
+                Text("⇧ ⌘ C")
+                    .font(.system(size: 12, design: .monospaced))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color.primary.opacity(0.06))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6)
+                            .stroke(Color.primary.opacity(0.15))
+                    )
             }
+        }
+    }
 
-            Section("Ignored apps") {
-                Text("Copies from these apps are never stored. Add a bundle ID (e.g. com.1password.1password) or an app name.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                HStack {
-                    TextField("Bundle ID or app name", text: $newIgnoredApp)
-                    Button("Add") {
-                        let value = newIgnoredApp.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !value.isEmpty, !ignoredApps.contains(value) else { return }
-                        ignoredApps.append(value)
+    private var ignoredCard: some View {
+        card("Ignored apps") {
+            HStack(spacing: 8) {
+                TextField("Bundle ID or app name", text: $newIgnoredApp)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit(addIgnoredApp)
+                Button("Add", action: addIgnoredApp)
+                    .disabled(trimmedNewApp.isEmpty)
+            }
+            .padding(.vertical, 10)
+            ForEach(ignoredApps, id: \.self) { app in
+                divider
+                row {
+                    Text(app)
+                    Spacer()
+                    Button {
+                        ignoredApps.removeAll { $0 == app }
                         store.ignoredApps = ignoredApps
-                        newIgnoredApp = ""
-                    }
-                    .disabled(newIgnoredApp.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
-                if ignoredApps.isEmpty {
-                    Text("No ignored apps.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                } else {
-                    ForEach(ignoredApps, id: \.self) { app in
-                        HStack {
-                            Text(app)
-                            Spacer()
-                            Button(action: {
-                                ignoredApps.removeAll { $0 == app }
-                                store.ignoredApps = ignoredApps
-                            }) {
-                                Image(systemName: "minus.circle")
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-
-            Section("Privacy") {
-                Text("Everything is stored locally on this Mac — no network, no analytics, no sync. Copies marked concealed or transient by password managers (1Password, Bitwarden, Apple Passwords) are ignored automatically.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                HStack {
-                    Text("Accessibility (auto-paste):")
-                    Text(PasteboardService.shared.isAccessibilityGranted ? "Granted" : "Not granted")
-                        .foregroundColor(PasteboardService.shared.isAccessibilityGranted ? .green : .orange)
-                    Spacer()
-                    if !PasteboardService.shared.isAccessibilityGranted {
-                        Button("Request…") {
-                            _ = PasteboardService.shared.requestAccessibilityIfNeeded()
-                        }
-                    }
-                }
-                .font(.caption)
-            }
-
-            Section("Danger zone") {
-                HStack {
-                    Button("Clear History (keeps pinned)") {
-                        store.clearUnpinned()
-                        showClearedConfirmation = true
-                    }
-                    if showClearedConfirmation {
-                        Text("Cleared.")
-                            .font(.caption)
+                    } label: {
+                        Image(systemName: "minus.circle")
                             .foregroundColor(.secondary)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Remove \(app)")
                 }
             }
+            divider
+            note("Copies from these apps are never stored.")
         }
-        .formStyle(.grouped)
-        .frame(width: 520, height: 560)
-        .onAppear {
-            ignoredApps = store.ignoredApps
-            launchAtLogin = LaunchAtLogin.isEnabled
+    }
+
+    private var privacyCard: some View {
+        card("Privacy") {
+            row {
+                Text("Accessibility (auto-paste)")
+                Spacer()
+                if accessibilityGranted {
+                    pill("Granted", fg: Color(red: 0.05, green: 0.42, blue: 0.17),
+                         bg: Color(red: 0.87, green: 0.96, blue: 0.9))
+                } else {
+                    pill("Not granted", fg: Color(red: 0.42, green: 0.25, blue: 0),
+                         bg: Color(red: 1, green: 0.95, blue: 0.87))
+                    Button("Request…") {
+                        _ = PasteboardService.shared.requestAccessibilityIfNeeded()
+                    }
+                }
+            }
+            divider
+            note("Everything stays on this Mac. No network, no analytics, no sync. Concealed and transient copies from password managers are ignored automatically.")
         }
+    }
+
+    private var clearCard: some View {
+        card(nil) {
+            row {
+                Text("Clear history")
+                + Text(" (keeps pinned)").foregroundColor(.secondary)
+                Spacer()
+                Button("Clear…") { confirmClear = true }
+                    .foregroundColor(Color(red: 0.7, green: 0.15, blue: 0.12))
+            }
+        }
+    }
+
+    // MARK: - Building blocks
+
+    private var trimmedNewApp: String {
+        newIgnoredApp.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func addIgnoredApp() {
+        let value = trimmedNewApp
+        guard !value.isEmpty, !ignoredApps.contains(value) else { return }
+        ignoredApps.append(value)
+        store.ignoredApps = ignoredApps
+        newIgnoredApp = ""
+    }
+
+    private func card<Content: View>(_ title: String?, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title {
+                Text(title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.secondary)
+                    .padding(.horizontal, 4)
+            }
+            VStack(alignment: .leading, spacing: 0, content: content)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color(nsColor: .controlBackgroundColor))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(Color.primary.opacity(0.1))
+                )
+        }
+    }
+
+    private func row<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: 10, content: content)
+            .font(.system(size: 13))
+            .frame(minHeight: 42)
+    }
+
+    private var divider: some View {
+        Divider().opacity(0.6)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 11.5))
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
+            .padding(.vertical, 9)
+    }
+
+    private func pill(_ text: String, fg: Color, bg: Color) -> some View {
+        Text(text)
+            .font(.system(size: 11.5, weight: .semibold))
+            .foregroundColor(fg)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(bg))
     }
 }

@@ -130,7 +130,7 @@ final class PopoverController: NSObject {
         let window = NSWindow(contentViewController: hosting)
         window.title = "ClipVault Settings"
         window.styleMask = [.titled, .closable]
-        window.setContentSize(NSSize(width: 520, height: 560))
+        window.setContentSize(NSSize(width: 520, height: 640))
         window.center()
         let controller = NSWindowController(window: window)
         settingsWindowController = controller
