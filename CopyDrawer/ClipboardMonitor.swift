@@ -103,6 +103,7 @@ final class ClipboardMonitor {
     private func readCurrentItem(sourceAppBundleID: String?, sourceAppName: String?) -> ClipboardItem? {
         let pb = NSPasteboard.general
         guard let types = pb.types, !types.isEmpty else { return nil }
+        let sourceURL = Self.pasteboardHTTPURL(from: pb)
 
         // Files first: a file copy also carries a string (the path), so
         // check for file URLs before falling through to plain text.
@@ -122,7 +123,8 @@ final class ClipboardMonitor {
                         text: summary,
                         fileURLs: paths,
                         sourceAppBundleID: sourceAppBundleID,
-                        sourceAppName: sourceAppName
+                        sourceAppName: sourceAppName,
+                        sourceURL: sourceURL
                     )
                 }
             }
@@ -138,7 +140,8 @@ final class ClipboardMonitor {
                     text: summary,
                     imageFileName: name,
                     sourceAppBundleID: sourceAppBundleID,
-                    sourceAppName: sourceAppName
+                    sourceAppName: sourceAppName,
+                    sourceURL: sourceURL
                 )
             }
         }
@@ -152,7 +155,8 @@ final class ClipboardMonitor {
                     text: text,
                     rtfData: rtf,
                     sourceAppBundleID: sourceAppBundleID,
-                    sourceAppName: sourceAppName
+                    sourceAppName: sourceAppName,
+                    sourceURL: sourceURL
                 )
             }
         }
@@ -163,10 +167,27 @@ final class ClipboardMonitor {
                 type: .text,
                 text: text,
                 sourceAppBundleID: sourceAppBundleID,
-                sourceAppName: sourceAppName
+                sourceAppName: sourceAppName,
+                sourceURL: sourceURL
             )
         }
 
+        return nil
+    }
+
+    /// http(s) URLs already on the pasteboard. File URLs are ignored.
+    static func pasteboardHTTPURL(from pb: NSPasteboard) -> String? {
+        if let urls = pb.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
+            if let http = urls.first(where: { $0.scheme?.lowercased() == "http" || $0.scheme?.lowercased() == "https" }) {
+                return http.absoluteString
+            }
+        }
+        if let raw = pb.string(forType: .URL),
+           let url = URL(string: raw),
+           let scheme = url.scheme?.lowercased(),
+           scheme == "http" || scheme == "https" {
+            return raw
+        }
         return nil
     }
 

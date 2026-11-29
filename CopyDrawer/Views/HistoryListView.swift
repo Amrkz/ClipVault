@@ -260,6 +260,9 @@ struct HistoryListView: View {
                 Button("Copy Only") {
                     PasteboardService.shared.writeToPasteboard(item)
                 }
+                if SourceJump.canJump(to: item) {
+                    Button(SourceJump.jumpTitle(for: item)) { _ = SourceJump.jump(to: item) }
+                }
                 Divider()
                 Button(item.pinned ? "Unpin" : "Pin") { store.togglePin(item) }
                 if item.isSecret, item.expiresAt != nil {

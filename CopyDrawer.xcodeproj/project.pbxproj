@@ -40,6 +40,7 @@
 		C0D80000000000000000010B /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D80000000000000000010A /* Security.framework */; };
 		C0D80000000000000000010D /* PasteRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D80000000000000000010C /* PasteRules.swift */; };
 		C0D80000000000000000010F /* TrackerURLCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D80000000000000000010E /* TrackerURLCleaner.swift */; };
+		C0D800000000000000000111 /* SourceJump.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000110 /* SourceJump.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -79,6 +80,7 @@
 		C0D80000000000000000010A /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		C0D80000000000000000010C /* PasteRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteRules.swift; sourceTree = "<group>"; };
 		C0D80000000000000000010E /* TrackerURLCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerURLCleaner.swift; sourceTree = "<group>"; };
+		C0D800000000000000000110 /* SourceJump.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceJump.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -126,6 +128,7 @@
 				C0D8000000000000000000A2 /* ClipIntelligence.swift */,
 				C0D8000000000000000000A3 /* CopyDrawerFocusFilter.swift */,
 				C0D8000000000000000000A4 /* CopyDrawerIntents.swift */,
+				C0D800000000000000000110 /* SourceJump.swift */,
 				C0D80000000000000000010E /* TrackerURLCleaner.swift */,
 				C0D80000000000000000010C /* PasteRules.swift */,
 				C0D800000000000000000104 /* HistoryVault.swift */,
@@ -244,6 +247,7 @@
 				C0D8000000000000000000B2 /* ClipIntelligence.swift in Sources */,
 				C0D8000000000000000000B3 /* CopyDrawerFocusFilter.swift in Sources */,
 				C0D8000000000000000000B4 /* CopyDrawerIntents.swift in Sources */,
+				C0D800000000000000000111 /* SourceJump.swift in Sources */,
 				C0D80000000000000000010F /* TrackerURLCleaner.swift in Sources */,
 				C0D80000000000000000010D /* PasteRules.swift in Sources */,
 				C0D800000000000000000105 /* HistoryVault.swift in Sources */,

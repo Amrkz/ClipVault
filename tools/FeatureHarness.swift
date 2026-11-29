@@ -247,12 +247,35 @@ enum FeatureHarness {
         expect(!TrackerURLCleaner.isTracker("ref"), "generic ref is not a tracker")
     }
 
+
+    static func runSourceJump() {
+        section("SourceJump")
+        var link = ClipboardItem(type: .text, text: "hello", sourceURL: "https://example.com/from-pb")
+        expect(SourceJump.canJump(to: link), "http sourceURL is jumpable")
+        expect(SourceJump.pageURL(from: link)?.host == "example.com", "page URL parsed")
+        expect(SourceJump.jumpTitle(for: link) == "Open Copied Link", "title for a link")
+
+        var fileLike = ClipboardItem(type: .text, text: "hello", sourceURL: "file:///tmp/secret")
+        expect(!SourceJump.canJump(to: fileLike), "file URLs are not jumpable")
+
+        var app = ClipboardItem(type: .text, text: "hello", sourceAppBundleID: "com.apple.Safari", sourceAppName: "Safari")
+        expect(SourceJump.canJump(to: app), "bundle ID is jumpable")
+        expect(SourceJump.jumpTitle(for: app) == "Switch to Safari", "title uses app name")
+
+        var selfApp = ClipboardItem(type: .text, text: "hello", sourceAppBundleID: "com.amrkz.copydrawer")
+        expect(!SourceJump.canJump(to: selfApp), "does not jump to Copy Drawer itself")
+
+        var empty = ClipboardItem(type: .text, text: "hello")
+        expect(!SourceJump.canJump(to: empty), "no metadata means no jump")
+    }
+
     static func main() {
         runArabic()
         runSecrets()
         runVault()
         runPasteRules()
         runTrackers()
+        runSourceJump()
         if failures == 0 {
             print("\nAll checks passed.")
         } else {

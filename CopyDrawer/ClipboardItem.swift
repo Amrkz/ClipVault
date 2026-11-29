@@ -48,6 +48,8 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
     var isSecret: Bool
     /// When set, unpinned secrets are deleted at this time. Pins never expire.
     var expiresAt: Date?
+    /// http(s) URL that was already on the pasteboard at capture. Never a file URL.
+    var sourceURL: String?
 
     init(
         id: UUID = UUID(),
@@ -61,7 +63,8 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
         sourceAppBundleID: String? = nil,
         sourceAppName: String? = nil,
         isSecret: Bool = false,
-        expiresAt: Date? = nil
+        expiresAt: Date? = nil,
+        sourceURL: String? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -75,11 +78,12 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
         self.sourceAppName = sourceAppName
         self.isSecret = isSecret
         self.expiresAt = expiresAt
+        self.sourceURL = sourceURL
     }
 
     enum CodingKeys: String, CodingKey {
         case id, createdAt, type, text, rtfData, imageFileName, fileURLs
-        case pinned, sourceAppBundleID, sourceAppName, isSecret, expiresAt
+        case pinned, sourceAppBundleID, sourceAppName, isSecret, expiresAt, sourceURL
     }
 
     init(from decoder: Decoder) throws {
@@ -96,6 +100,7 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
         sourceAppName = try c.decodeIfPresent(String.self, forKey: .sourceAppName)
         isSecret = try c.decodeIfPresent(Bool.self, forKey: .isSecret) ?? false
         expiresAt = try c.decodeIfPresent(Date.self, forKey: .expiresAt)
+        sourceURL = try c.decodeIfPresent(String.self, forKey: .sourceURL)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -112,6 +117,7 @@ struct ClipboardItem: Codable, Identifiable, Hashable {
         try c.encodeIfPresent(sourceAppName, forKey: .sourceAppName)
         try c.encode(isSecret, forKey: .isSecret)
         try c.encodeIfPresent(expiresAt, forKey: .expiresAt)
+        try c.encodeIfPresent(sourceURL, forKey: .sourceURL)
     }
 
     /// One-line preview used by the row (masked when the item is a secret).
