@@ -38,6 +38,7 @@
 		C0D800000000000000000107 /* CryptoKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000106 /* CryptoKit.framework */; };
 		C0D800000000000000000109 /* LocalAuthentication.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D800000000000000000108 /* LocalAuthentication.framework */; };
 		C0D80000000000000000010B /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D80000000000000000010A /* Security.framework */; };
+		C0D80000000000000000010D /* PasteRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D80000000000000000010C /* PasteRules.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -75,6 +76,7 @@
 		C0D800000000000000000106 /* CryptoKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CryptoKit.framework; path = System/Library/Frameworks/CryptoKit.framework; sourceTree = SDKROOT; };
 		C0D800000000000000000108 /* LocalAuthentication.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = LocalAuthentication.framework; path = System/Library/Frameworks/LocalAuthentication.framework; sourceTree = SDKROOT; };
 		C0D80000000000000000010A /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		C0D80000000000000000010C /* PasteRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteRules.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -122,6 +124,7 @@
 				C0D8000000000000000000A2 /* ClipIntelligence.swift */,
 				C0D8000000000000000000A3 /* CopyDrawerFocusFilter.swift */,
 				C0D8000000000000000000A4 /* CopyDrawerIntents.swift */,
+				C0D80000000000000000010C /* PasteRules.swift */,
 				C0D800000000000000000104 /* HistoryVault.swift */,
 				C0D800000000000000000102 /* SecretDetector.swift */,
 				C0D800000000000000000100 /* SearchNormalizer.swift */,
@@ -238,6 +241,7 @@
 				C0D8000000000000000000B2 /* ClipIntelligence.swift in Sources */,
 				C0D8000000000000000000B3 /* CopyDrawerFocusFilter.swift in Sources */,
 				C0D8000000000000000000B4 /* CopyDrawerIntents.swift in Sources */,
+				C0D80000000000000000010D /* PasteRules.swift in Sources */,
 				C0D800000000000000000105 /* HistoryVault.swift in Sources */,
 				C0D800000000000000000103 /* SecretDetector.swift in Sources */,
 				C0D800000000000000000101 /* SearchNormalizer.swift in Sources */,

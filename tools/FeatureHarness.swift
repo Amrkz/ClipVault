@@ -203,10 +203,30 @@ enum FeatureHarness {
         }
     }
 
+
+    static func runPasteRules() {
+        section("PasteRules")
+        let rules = [
+            PasteRule(appToken: "com.apple.Terminal", action: .plainText),
+            PasteRule(appToken: "Safari", action: .copyOnly)
+        ]
+        expect(PasteRules.action(in: rules, bundleID: "com.apple.Terminal", name: "Terminal") == .plainText,
+               "bundle ID match is case-insensitive exact")
+        expect(PasteRules.action(in: rules, bundleID: "COM.APPLE.TERMINAL", name: "") == .plainText,
+               "bundle ID compare is case-insensitive")
+        expect(PasteRules.action(in: rules, bundleID: "com.apple.Safari", name: "Safari") == .copyOnly,
+               "app name match")
+        expect(PasteRules.action(in: rules, bundleID: "com.apple.dt.Xcode", name: "Xcode") == .defaultPaste,
+               "unknown app is default")
+        expect(PasteRules.action(in: [], bundleID: "com.apple.Terminal", name: "Terminal") == .defaultPaste,
+               "empty rules are default")
+    }
+
     static func main() {
         runArabic()
         runSecrets()
         runVault()
+        runPasteRules()
         if failures == 0 {
             print("\nAll checks passed.")
         } else {

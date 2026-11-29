@@ -101,6 +101,7 @@ final class PopoverController: NSObject {
         if popover.isShown {
             hidePopover()
         } else {
+            PasteRules.rememberDestination()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             NSApp.activate(ignoringOtherApps: true)
         }
@@ -115,10 +116,16 @@ final class PopoverController: NSObject {
     // MARK: - Pick / paste
 
     private func pick(_ item: ClipboardItem, plainTextOnly: Bool) {
+        let rule = PasteRules.actionForRememberedDestination()
+        let asPlain = plainTextOnly || rule == .plainText
         // Pause the monitor so our own pasteboard write is not re-recorded.
         monitor.pauseBriefly()
-        PasteboardService.shared.writeToPasteboard(item, plainTextOnly: plainTextOnly)
+        PasteboardService.shared.writeToPasteboard(item, plainTextOnly: asPlain)
         hidePopover()
+        if rule == .copyOnly {
+            NotificationCenter.default.post(name: .copyDrawerCopyOnly, object: item)
+            return
+        }
         let pasted = PasteboardService.shared.autoPaste()
         if !pasted {
             // Accessibility not granted: the item is on the clipboard, and

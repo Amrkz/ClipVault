@@ -15,6 +15,9 @@ struct SettingsView: View {
     @State private var newIgnoredApp = ""
     @State private var ignoredApps: [String] = []
     @State private var confirmClear = false
+    @State private var pasteRules: [PasteRule] = []
+    @State private var newRuleApp = ""
+    @State private var newRuleAction: PasteRuleAction = .plainText
     @AppStorage("spotlightIndexingEnabled") private var spotlightIndexing = false
     @AppStorage("secretExpirySeconds") private var secretExpirySeconds = 15 * 60.0
 
@@ -28,6 +31,7 @@ struct SettingsView: View {
                 historyCard
                 generalCard
                 ignoredCard
+                pasteRulesCard
                 privacyCard
                 clearCard
             }
@@ -38,6 +42,7 @@ struct SettingsView: View {
         .onAppear {
             ignoredApps = store.ignoredApps
             launchAtLogin = LaunchAtLogin.isEnabled
+            pasteRules = PasteRules.all()
         }
         .confirmationDialog("Clear history?", isPresented: $confirmClear) {
             Button("Clear (keeps pinned)", role: .destructive) { store.clearUnpinned() }
@@ -242,6 +247,61 @@ struct SettingsView: View {
     }
 
     // MARK: - Building blocks
+
+
+    private var pasteRulesCard: some View {
+        card("Paste rules") {
+            HStack(spacing: 8) {
+                TextField("Bundle ID or app name", text: $newRuleApp)
+                    .textFieldStyle(.roundedBorder)
+                Picker("", selection: $newRuleAction) {
+                    ForEach(PasteRuleAction.allCases) { action in
+                        Text(action.displayName).tag(action)
+                    }
+                }
+                .labelsHidden()
+                .frame(maxWidth: 180)
+                Button("Add") { addPasteRule() }
+                    .disabled(newRuleApp.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            .padding(.vertical, 10)
+            ForEach(pasteRules) { rule in
+                divider
+                row {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(rule.appToken)
+                        Text(rule.action.displayName)
+                            .font(.system(size: 11.5))
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    Button {
+                        pasteRules.removeAll { $0.id == rule.id }
+                        PasteRules.save(pasteRules)
+                    } label: {
+                        Image(systemName: "minus.circle")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Remove rule for \(rule.appToken)")
+                }
+            }
+            divider
+            note("Applied when pasting into the remembered destination app (the app that was frontmost when you opened Copy Drawer). Default keeps current behaviour.")
+        }
+    }
+
+    private func addPasteRule() {
+        let token = newRuleApp.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !token.isEmpty else { return }
+        if let index = pasteRules.firstIndex(where: { $0.appToken.caseInsensitiveCompare(token) == .orderedSame }) {
+            pasteRules[index].action = newRuleAction
+        } else {
+            pasteRules.append(PasteRule(appToken: token, action: newRuleAction))
+        }
+        PasteRules.save(pasteRules)
+        newRuleApp = ""
+    }
 
     private var trimmedNewApp: String {
         newIgnoredApp.trimmingCharacters(in: .whitespacesAndNewlines)
